@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://b6x0y2tk53eo7"]
+
+[ext_resource type="Script" uid="uid://c7v50haah2iet" path="res://scripts/world/prototype_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/player/cloud_player.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://do3nvw8ruqnuk" path="res://scripts/camera/cloud_camera_2d.gd" id="3_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/prototype_hud.tscn" id="4_hud"]
+
+[node name="PrototypeArena" type="Node2D" unique_id=1282018623]
+script = ExtResource("1_arena")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1213093516]
+
+[node name="Platforms" type="Node2D" parent="." unique_id=660091610]
+
+[node name="Props" type="Node2D" parent="." unique_id=1146214773]
+
+[node name="AmbientFireflies" type="GPUParticles2D" parent="." unique_id=268443313]
+
+[node name="CloudPlayer" parent="." unique_id=1429917035 instance=ExtResource("2_player")]
+position = Vector2(87, 141)
+
+[node name="CloudCamera2D" type="Camera2D" parent="." unique_id=510085112]
+position = Vector2(41, 42)
+script = ExtResource("3_camera")
+target_path = NodePath("../CloudPlayer")
+
+[node name="PrototypeHUD" parent="." unique_id=831470229 instance=ExtResource("4_hud")]

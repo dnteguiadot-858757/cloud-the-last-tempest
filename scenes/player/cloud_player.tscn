@@ -1,0 +1,90 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/cloud_player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/player_movement_config.gd" id="2_config"]
+[ext_resource type="Script" path="res://scripts/player/state_machine.gd" id="3_fsm"]
+[ext_resource type="Script" path="res://scripts/player/states/idle_state.gd" id="4_idle"]
+[ext_resource type="Script" path="res://scripts/player/states/move_state.gd" id="5_move"]
+[ext_resource type="Script" path="res://scripts/player/states/jump_state.gd" id="6_jump"]
+[ext_resource type="Script" path="res://scripts/player/states/fall_state.gd" id="7_fall"]
+[ext_resource type="Script" path="res://scripts/player/states/glide_state.gd" id="8_glide"]
+[ext_resource type="Script" path="res://scripts/player/states/dodge_state.gd" id="9_dodge"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="10_health"]
+[ext_resource type="Script" path="res://scripts/components/energy_component.gd" id="11_energy"]
+[ext_resource type="Script" path="res://scripts/components/combat_component.gd" id="12_combat"]
+
+[sub_resource type="Resource" id="Resource_move_cfg"]
+script = ExtResource("2_config")
+max_speed = 155.0
+ground_acceleration = 1380.0
+ground_deceleration = 1650.0
+air_acceleration = 960.0
+air_deceleration = 680.0
+jump_velocity = -278.0
+double_jump_velocity = -246.0
+jump_cut_multiplier = 0.45
+gravity_rise = 820.0
+gravity_fall = 1120.0
+max_fall_speed = 310.0
+coyote_time = 0.11
+jump_buffer_time = 0.12
+glide_max_fall_speed = 44.0
+glide_gravity = 240.0
+glide_max_duration = 2.6
+dodge_speed = 295.0
+dodge_duration = 0.16
+dodge_cooldown = 0.42
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 6.5
+height = 15.0
+
+[node name="CloudPlayer" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+collision_mask = 17
+floor_snap_length = 4.0
+script = ExtResource("1_player")
+config = SubResource("Resource_move_cfg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="VaporTrailParticles" type="GPUParticles2D" parent="VisualRoot"]
+position = Vector2(0, 4)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualRoot"]
+position = Vector2(0, -4)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("10_health")
+
+[node name="EnergyComponent" type="Node" parent="."]
+script = ExtResource("11_energy")
+
+[node name="CombatComponent" type="Node" parent="."]
+script = ExtResource("12_combat")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("3_fsm")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("4_idle")
+
+[node name="Move" type="Node" parent="StateMachine"]
+script = ExtResource("5_move")
+
+[node name="Jump" type="Node" parent="StateMachine"]
+script = ExtResource("6_jump")
+
+[node name="Fall" type="Node" parent="StateMachine"]
+script = ExtResource("7_fall")
+
+[node name="Glide" type="Node" parent="StateMachine"]
+script = ExtResource("8_glide")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("9_dodge")

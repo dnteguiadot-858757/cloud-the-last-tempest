@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLOUD: THE LAST TEMPEST — 36 Niveaux</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0b101d;
+      color: #e8f3ff;
+      font-family: "Courier New", monospace;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    #stage-wrap {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      border: 2px solid #2d3e66;
+      background: #1a2644;
+    }
+    canvas#game {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 30, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .overlay.visible { display: flex; }
+    .overlay h1 {
+      font-size: clamp(15px, 2.3vw, 28px);
+      letter-spacing: 2px;
+      color: #fff6bd;
+      text-shadow: 2px 2px 0 #101626;
+    }
+    .overlay p {
+      font-size: clamp(10px, 1.2vw, 13px);
+      color: #c5dff7;
+      max-width: 560px;
+      line-height: 1.4;
+    }
+    .hero-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .hero-card {
+      background: rgba(25, 36, 66, 0.92);
+      border: 2px solid #4c6294;
+      padding: 7px 10px;
+      width: 130px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .hero-card:hover { border-color: #8ad1d6; }
+    .hero-card.selected {
+      border-color: #ffe86b;
+      background: rgba(45, 65, 112, 0.95);
+      box-shadow: 0 0 10px rgba(255, 232, 107, 0.35);
+    }
+    .hero-card canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+    .hero-card strong { font-size: 11px; color: #ffffff; }
+    .hero-card span { font-size: 9px; color: #a8c7e8; }
+
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 4px; }
+    button {
+      font-family: inherit;
+      font-size: clamp(10px, 1.15vw, 13px);
+      padding: 6px 12px;
+      background: #2f4b78;
+      color: #f4f9ff;
+      border: 2px solid #8ad1d6;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #3f66a1; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.selected { border-color: #ffe86b; background: #46669c; }
+
+    .panel-box {
+      background: rgba(20, 29, 54, 0.95);
+      border: 2px solid #5670a6;
+      padding: 10px 14px;
+      width: min(94%, 560px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+      font-size: 11px;
+    }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .tab-btn.active { border-color: #ffe86b; background: #46669c; }
+    .tab-panel { display: none; width: min(94%, 560px); }
+    .tab-panel.active { display: flex; flex-direction: column; gap: 8px; }
+    .upgrade-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 10px; border-bottom: 1px solid rgba(138, 209, 214, 0.2); padding-bottom: 3px;
+    }
+    .upgrade-row button { padding: 3px 7px; font-size: 9px; }
+    .world-map-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid rgba(138, 209, 214, 0.2); padding: 4px 0;
+    }
+    .world-map-title { font-size: 10px; color: #ffe885; min-width: 195px; }
+    .world-map-levels { display: flex; gap: 4px; flex-wrap: wrap; }
+    .world-map-levels button { padding: 3px 6px; font-size: 9px; min-width: 40px; }
+    select, input[type="range"] {
+      background: #17213d; color: #f4f9ff; border: 1px solid #8ad1d6; padding: 2px 6px; font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="game" width="480" height="270"></canvas>
+
+    <!-- ÉCRAN PRINCIPAL -->
+    <div id="title-overlay" class="overlay visible">
+      <h1>CLOUD: THE LAST TEMPEST</h1>
+      <p>6 Mondes · 36 Niveaux · 6 Dieux &amp; Gardiens du Temps</p>
+      <div class="hero-grid">
+        <div class="hero-card selected" data-hero="cloud">
+          <canvas class="hero-preview" data-hero="cloud" width="64" height="64"></canvas>
+          <strong>Le Nuage</strong>
+          <span>Esprit de vapeur</span>
+        </div>
+        <div class="hero-card" data-hero="wizard_hat">
+          <canvas class="hero-preview" data-hero="wizard_hat" width="64" height="64"></canvas>
+          <strong>Chapeau Magicien</strong>
+          <span>Chapeau étoilé</span>
+        </div>
+        <div class="hero-card" data-hero="star">
+          <canvas class="hero-preview" data-hero="star" width="64" height="64"></canvas>
+          <strong>L'Étoile</strong>
+          <span>Astre céleste</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-title-new">Nouvelle partie</button>
+        <button id="btn-title-continue">Continuer</button>
+        <button id="btn-title-map">Carte (36 Niveaux)</button>
+        <button id="btn-title-settings">Paramètres</button>
+        <button id="btn-title-credits">Crédits</button>
+      </div>
+    </div>
+
+    <!-- CARTE DES 36 NIVEAUX -->
+    <div id="map-overlay" class="overlay">
+      <h1>CARTE D'AETHERIA — 36 NIVEAUX</h1>
+      <div id="worlds-map-grid" class="panel-box"></div>
+      <div class="btn-row">
+        <button id="btn-map-back">Retour</button>
+      </div>
+    </div>
+
+    <!-- PARAMÈTRES -->
+    <div id="settings-overlay" class="overlay">
+      <h1>PARAMÈTRES</h1>
+      <div class="panel-box">
+        <div class="setting-row">
+          <label for="opt-sfx">Volume Effets Sonores (<span id="opt-sfx-val">85%</span>)</label>
+          <input id="opt-sfx" type="range" min="0" max="100" value="85" />
+        </div>
+        <div class="setting-row">
+          <label for="opt-music">Volume Musique (<span id="opt-music-val">45%</span>)</label>
+          <input id="opt-music" type="range" min="0" max="100" value="45" />
+        </div>
+        <div class="setting-row">
+          <label for="opt-difficulty">Difficulté</label>
+          <select id="opt-difficulty">
+            <option value="easy">Facile</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Difficile</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="opt-particles">Météo &amp; Particules</label>
+          <input id="opt-particles" type="checkbox" checked />
+        </div>
+        <div class="setting-row">
+          <label for="opt-shake">Tremblement Caméra</label>
+          <input id="opt-shake" type="checkbox" checked />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-settings-back">Retour</button>
+      </div>
+    </div>
+
+    <!-- CRÉDITS -->
+    <div id="credits-overlay" class="overlay">
+      <h1>CLOUD: THE LAST TEMPEST</h1>
+      <div class="panel-box">
+        <p><strong>Aventure :</strong> 6 Mondes × 6 Niveaux = 36 Niveaux progressifs avec Boss, pièges, caisses, météo &amp; parade de bouclier.</p>
+        <p><strong>Astuce Combat :</strong> Les Chevaliers Écarlates bloquent les coups simples de face — contournez-les, sautez derrière eux ou brisez leur garde avec une Boule Chargée (`L` / maintenir `J`) ou un Pouvoir (`K`) !</p>
+      </div>
+      <div class="btn-row">
+        <button id="btn-credits-back">Retour</button>
+      </div>
+    </div>
+
+    <!-- PAUSE & ATELIER -->
+    <div id="pause-overlay" class="overlay">
+      <h1>PAUSE &amp; ATELIER</h1>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-game">Jeu &amp; Carte</button>
+        <button class="tab-btn" data-tab="tab-workshop">Héros &amp; Pouvoirs</button>
+        <button class="tab-btn" data-tab="tab-controls">Commandes</button>
+      </div>
+
+      <div id="tab-game" class="tab-panel active">
+        <p id="save-status" style="color:#8affd4;"></p>
+        <div class="btn-row">
+          <button id="btn-resume">Reprendre (Échap)</button>
+          <button id="btn-pause-map">Carte (36 Niveaux)</button>
+          <button id="btn-save">Sauvegarder</button>
+          <button id="btn-load">Charger</button>
+          <button id="btn-pause-settings">Paramètres</button>
+          <button id="btn-to-title">Menu Principal</button>
+        </div>
+      </div>
+
+      <div id="tab-workshop" class="tab-panel">
+        <div class="panel-box">
+          <p id="workshop-res" style="color:#ffe885;"></p>
+          <div class="btn-row" style="justify-content:flex-start;">
+            <span>Avatar :</span>
+            <button class="pause-hero-btn" data-hero="cloud">Nuage</button>
+            <button class="pause-hero-btn" data-hero="wizard_hat">Chapeau Magicien</button>
+            <button class="pause-hero-btn" data-hero="star">Étoile</button>
+            <button id="btn-buy-potion">Acheter Potion (10 Or)</button>
+          </div>
+          <div id="power-upgrades-list"></div>
+        </div>
+      </div>
+
+      <div id="tab-controls" class="tab-panel">
+        <div class="panel-box">
+          <p><strong>Déplacer :</strong> Flèches ou Q / D (AZERTY) · Stick Gauche</p>
+          <p><strong>Saut / Double Saut / Planer :</strong> Espace, Z, Haut · Bouton A</p>
+          <p><strong>Esquive (Dash) :</strong> Shift ou C · Bouton B</p>
+          <p><strong>Attaque / Chargée :</strong> J (maintenir pour Boule Chargée) ou L · Bouton X</p>
+          <p><strong>Pouvoir Actif / Changer d'Élément :</strong> K (Pouvoir) · A / E · Bouton Y / LB-RB</p>
+          <p><strong>Boire Potion de Vie :</strong> H ou 1</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSITION NIVEAU SUIVANT -->
+    <div id="level-clear-overlay" class="overlay">
+      <h1 id="level-clear-title">NIVEAU TERMINÉ !</h1>
+      <p id="level-clear-info"></p>
+      <div class="btn-row">
+        <button id="btn-next-level">Niveau Suivant &rarr;</button>
+        <button id="btn-clear-map">Carte des 36 Niveaux</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER (5 CŒURS PERDUS) -->
+    <div id="gameover-overlay" class="overlay">
+      <h1 style="color:#ff4769;">GAME OVER</h1>
+      <p id="gameover-stats"></p>
+      <p>Vos 5 cœurs se sont éteints... Vous devez tout recommencer depuis le Niveau 1.</p>
+      <div class="btn-row">
+        <button id="btn-gameover-restart">Tout recommencer (Niveau 1)</button>
+        <button id="btn-gameover-title">Menu Principal</button>
+      </div>
+    </div>
+
+    <!-- VICTOIRE FINALE (NIVEAU 36) -->
+    <div id="victory-overlay" class="overlay">
+      <h1>AETHERIA SAUVÉE — FIN DE L'AVENTURE !</h1>
+      <p id="victory-stats"></p>
+      <p style="color:#ffe885;">Vous avez vaincu Chronos et restauré l'équilibre du temps sur les 36 niveaux !</p>
+      <div class="btn-row">
+        <button id="btn-replay">Rejouer depuis le Niveau 1</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="web/src/core/events.js"></script>
+  <script defer src="web/src/core/settings_system.js"></script>
+  <script defer src="web/src/core/audio_manager.js"></script>
+  <script defer src="web/src/core/save_system.js"></script>
+  <script defer src="web/src/core/input_controller.js"></script>
+  <script defer src="web/src/graphics/pixel_art.js"></script>
+  <script defer src="web/src/world/level_catalog.js"></script>
+  <script defer src="web/src/player/player_controller.js"></script>
+  <script defer src="web/src/combat/ability_system.js"></script>
+  <script defer src="web/src/enemies/enemy_ai.js"></script>
+  <script defer src="web/src/enemies/enemy_system.js"></script>
+  <script defer src="web/src/world/world_manager.js"></script>
+  <script defer src="web/src/ui/ui_manager.js"></script>
+  <script defer src="web/src/game.js"></script>
+</body>
+</html>

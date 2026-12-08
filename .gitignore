@@ -1,0 +1,12 @@
+# Godot 4
+.godot/
+export_presets.cfg
+*.translation
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+.vscode/
+.idea/

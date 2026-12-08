@@ -1,0 +1,41 @@
+extends Node
+## Bus global de signaux (Autoload: GameEvents).
+## Permet une communication découplée entre joueur, pouvoirs, caméra, audio et UI.
+
+@warning_ignore("unused_signal")
+signal player_spawned(player: Node2D)
+@warning_ignore("unused_signal")
+signal player_state_changed(state_name: StringName)
+@warning_ignore("unused_signal")
+signal player_health_changed(current: int, maximum: int)
+@warning_ignore("unused_signal")
+signal player_energy_changed(current: float, maximum: float)
+@warning_ignore("unused_signal")
+signal player_damaged(amount: int)
+@warning_ignore("unused_signal")
+signal player_died()
+@warning_ignore("unused_signal")
+signal player_hearts_changed(current: int, maximum: int)
+@warning_ignore("unused_signal")
+signal game_over_triggered()
+
+@warning_ignore("unused_signal")
+signal power_unlocked(power_id: StringName)
+@warning_ignore("unused_signal")
+signal power_selected(power_id: StringName)
+@warning_ignore("unused_signal")
+signal power_upgraded(power_id: StringName, new_level: int)
+@warning_ignore("unused_signal")
+signal power_used(power_id: StringName)
+
+@warning_ignore("unused_signal")
+signal camera_shake_requested(intensity: float, duration: float)
+@warning_ignore("unused_signal")
+signal world_entered(world_id: StringName)
+@warning_ignore("unused_signal")
+signal level_transition_requested(world_id: StringName, spawn_id: StringName)
+
+@warning_ignore("unused_signal")
+signal pause_toggled(is_paused: bool)
+@warning_ignore("unused_signal")
+signal notification_requested(message: String)
