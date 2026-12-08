@@ -45,16 +45,22 @@
         if (cx + c.w < -20 || cx > W + 20) continue;
         const cloudTint = duskFactor > 0.5 ? "rgba(194, 151, 222, 0.36)" : "rgba(255, 255, 255, 0.50)";
         const cloudShade = duskFactor > 0.5 ? "rgba(93, 83, 153, 0.20)" : "rgba(164, 222, 234, 0.28)";
+        const cloudBase = Math.round(cy + c.h - 3);
         ctx.fillStyle = cloudShade;
-        ctx.fillRect(cx + 5, cy + c.h - 2, c.w - 10, 3);
-        ctx.fillRect(cx + 11, cy + c.h, c.w - 22, 2);
+        ctx.fillRect(cx + 8, cloudBase, c.w - 16, 3);
+        ctx.fillRect(cx + 15, cloudBase + 2, c.w - 30, 2);
+        ctx.fillRect(cx + 10, cy + 8, c.w - 20, Math.max(2, c.h - 9));
         ctx.fillStyle = cloudTint;
-        ctx.fillRect(cx + 4, cy + 3, c.w - 8, c.h - 1);
-        ctx.fillRect(cx + 10, cy, Math.max(5, c.w * 0.34), c.h + 3);
-        ctx.fillRect(cx + c.w * 0.42, cy + 1, Math.max(5, c.w * 0.34), c.h + 2);
+        ctx.fillRect(cx + 5, cy + 7, c.w - 10, c.h - 6);
+        ctx.fillRect(cx + 10, cy + 4, Math.max(8, Math.round(c.w * 0.26)), c.h - 3);
+        ctx.fillRect(cx + Math.round(c.w * 0.34), cy + 1, Math.max(8, Math.round(c.w * 0.30)), c.h - 1);
+        ctx.fillRect(cx + Math.round(c.w * 0.64), cy + 4, Math.max(7, Math.round(c.w * 0.22)), c.h - 4);
         ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-        ctx.fillRect(cx + 11, cy + 1, Math.max(4, c.w * 0.28), 2);
-        ctx.fillRect(cx + 5, cy + 4, Math.max(4, c.w * 0.18), 1);
+        ctx.fillRect(cx + 12, cy + 3, Math.max(4, Math.round(c.w * 0.22)), 2);
+        ctx.fillRect(cx + Math.round(c.w * 0.39), cy + 2, Math.max(4, Math.round(c.w * 0.13)), 1);
+        ctx.fillRect(cx + 6, cy + 8, Math.max(4, Math.round(c.w * 0.12)), 1);
+        ctx.fillStyle = cloudShade;
+        ctx.fillRect(cx + Math.round(c.w * 0.73), cy + c.h - 4, Math.max(4, Math.round(c.w * 0.12)), 1);
       }
 
       const farOff = -((Math.round(camLeft * 0.18) % W + W) % W);
@@ -252,8 +258,11 @@
       for (const e of enemySystem.enemies) {
         if (e.dead) continue;
         if (e.x < camLeft - 60 || e.x > camLeft + W + 60) continue;
-        const frames = enemySystem.sprites[e.type];
-        const animRate = e.aiState === "ATTACK" ? 12 : e.isFlying ? 9 : 7;
+        const bossFrames = e.isBoss && enemySystem.sprites.reaperVariants
+          ? enemySystem.sprites.reaperVariants[e.worldIdx]
+          : null;
+        const frames = bossFrames || enemySystem.sprites[e.type];
+        const animRate = e.aiState === "ATTACK" ? 12 : e.aiState === "WINDUP" ? 5 : e.isFlying ? 9 : 7;
         const fi = Math.floor(e.animTime * animRate) % frames.length;
         const spr = frames[fi];
         ctx.save();
@@ -265,7 +274,12 @@
         ctx.fillRect(Math.round(e.x - shadowW * 0.28), shadowY + 2, Math.round(shadowW * 0.56), 1);
         ctx.translate(Math.round(e.x), Math.round(e.y));
         ctx.scale(e.facing, 1);
+        if (e.isBoss) {
+          ctx.shadowColor = e.bossColor || "#d78cff";
+          ctx.shadowBlur = 8 + Math.round(Math.sin(tNow * 3.5) * 2);
+        }
         ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
+        ctx.shadowBlur = 0;
         if (e.isBlocking) {
           ctx.fillStyle = "#b8c7de";
           ctx.fillRect(e.w * 0.4, -10, 4, 18);
@@ -281,6 +295,21 @@
           ctx.fillRect(-e.w / 2 - 2, -e.h / 2 - 2, e.w + 4, e.h + 4);
         }
         ctx.restore();
+
+        if (e.aiState === "WINDUP") {
+          const pulse = 0.68 + 0.32 * Math.sin(tNow * 22);
+          const alertY = Math.round(e.y - e.h / 2 - 12);
+          ctx.save();
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = e.isBoss ? (e.bossColor || "#ff795f") : "#ffd07b";
+          ctx.fillRect(Math.round(e.x - 8), alertY, 16, 2);
+          ctx.fillRect(Math.round(e.x - 5), alertY - 2, 10, 1);
+          ctx.fillStyle = "#fff7d5";
+          ctx.font = "bold 8px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("!", Math.round(e.x), alertY - 3);
+          ctx.restore();
+        }
 
         if (e.hp < e.maxHp && !e.isBoss && e.type !== "reaper") {
           const bw = Math.max(16, e.w);
@@ -538,7 +567,7 @@
       if (boss) {
         const bw = 260, bx = Math.round(W / 2 - bw / 2);
         ctx.fillStyle = "rgba(12, 16, 30, 0.88)"; ctx.fillRect(bx - 2, 22, bw + 4, 10);
-        ctx.fillStyle = boss.phase === 2 ? "#c84bff" : "#d93232";
+        ctx.fillStyle = boss.phase === 2 ? "#fff0bd" : (boss.bossColor || "#d93232");
         ctx.fillRect(bx, 24, Math.round(bw * (boss.hp / boss.maxHp)), 6);
         ctx.font = "8px monospace"; ctx.fillStyle = "#ffffff";
         ctx.fillText(`${boss.name} (${boss.hp}/${boss.maxHp})`, bx + 4, 42);

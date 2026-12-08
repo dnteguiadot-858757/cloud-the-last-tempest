@@ -4,7 +4,7 @@
 
   /**
    * Intelligence artificielle modulaire multi-états :
-   * PATROL -> DETECT -> CHASE -> ATTACK -> GUARD -> DODGE / FLEE -> RETURN
+   * PATROL -> DETECT -> CHASE -> WINDUP -> ATTACK -> GUARD -> DODGE / FLEE -> RETURN
    */
   class EnemyAI {
     static update(e, dt, player, enemySystem, world) {
@@ -51,7 +51,10 @@
 
       if (e.aiState !== "FLEE" && e.aiState !== "DODGE") {
         if (dist <= e.attackRange && e.attackCooldown <= 0) {
-          e.aiState = "ATTACK";
+          if (e.aiState !== "WINDUP" && e.aiState !== "ATTACK") {
+            e.aiState = "WINDUP";
+            e.aiTimer = e.isBoss ? (e.phase === 2 ? 0.30 : 0.44) : e.type === "mage" ? 0.34 : 0.26;
+          }
         } else if (dist <= e.detectRange && distHome <= e.leashRange) {
           e.aiState = "CHASE";
         } else if (distHome > 24 && dist > e.detectRange * 1.15) {
@@ -97,6 +100,11 @@
           e.vx = e.facing * (e.isBlocking ? e.speed * 0.45 : e.speed);
           if (e.type === "shroom" && e.onFloor && Math.random() < 0.06) e.vy = -168;
         }
+      } else if (e.aiState === "WINDUP") {
+        e.facing = dx >= 0 ? 1 : -1;
+        e.vx *= 0.72;
+        e.aiTimer -= dt;
+        if (e.aiTimer <= 0) e.aiState = "ATTACK";
       } else if (e.aiState === "ATTACK") {
         e.facing = dx >= 0 ? 1 : -1;
         e.isBlocking = false;
@@ -115,7 +123,7 @@
           if (e.attackIndex === 0) {
             const spread = e.phase === 2 ? [-44, -20, 0, 20, 44] : [-28, 0, 28];
             spread.forEach((vy) => {
-              enemySystem.spawnEnemyProjectile(e.x + e.facing * 18, e.y - 10, e.facing * 185, vy, e.damage, "#c84bff");
+              enemySystem.spawnEnemyProjectile(e.x + e.facing * 18, e.y - 10, e.facing * 185, vy, e.damage, e.bossColor || "#c84bff");
             });
             e.attackCooldown = e.phase === 2 ? 0.85 : 1.20;
           } else if (e.attackIndex === 1) {
@@ -125,7 +133,7 @@
           } else {
             // Pluie de projectiles célestes ciblant autour du joueur
             [-40, 0, 40].forEach((ox) => {
-              enemySystem.spawnEnemyProjectile(player.x + ox, 30, 0, 175 + (e.worldIdx || 0) * 10, e.damage, "#ff6b8b");
+              enemySystem.spawnEnemyProjectile(player.x + ox, 30, 0, 175 + (e.worldIdx || 0) * 10, e.damage, e.bossColor || "#ff6b8b");
             });
             e.attackCooldown = e.phase === 2 ? 1.0 : 1.35;
           }

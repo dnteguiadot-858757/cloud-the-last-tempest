@@ -653,13 +653,57 @@
       }
     }));
 
+    const bossAccents = ["#91efbd", "#ffd083", "#9beaff", "#91f3df", "#f4d281", "#ff806a"];
+    const reaperVariants = bossAccents.map((accent, variant) => reaperFrames.map((base, f) => frame(68, 68, (g) => {
+      g.drawImage(base, 0, 0);
+      g.fillStyle = accent;
+      if (variant === 0) {
+        // Le Gardien des Saisons porte des bois de racine et des pousses.
+        box(g, "#293b37", 21, 5, 3, 9); box(g, "#293b37", 44, 5, 3, 9);
+        box(g, accent, 18, 3, 4, 2); box(g, accent, 46, 3, 4, 2);
+        box(g, "#c7f4bf", 20, 2, 2, 2); box(g, "#c7f4bf", 46, 2, 2, 2);
+        box(g, "#d4f5b8", 46, 35 + (f % 2), 3, 2);
+      } else if (variant === 1) {
+        // Le Seigneur des Heures est coiffé d'un diadème de sable et d'or.
+        box(g, "#6c3d31", 23, 5, 22, 4); box(g, accent, 24, 3, 20, 3);
+        box(g, accent, 25, 0, 3, 5); box(g, "#fff0ae", 33, 0, 3, 5); box(g, accent, 41, 0, 3, 5);
+        box(g, "#fff2be", 31, 4, 5, 2); box(g, "#f2aa70", 48, 36, 3, 3);
+      } else if (variant === 2) {
+        // La Reine d'Hiver porte des éclats de glace en guise de cornes.
+        box(g, "#315f83", 18, 8, 5, 9); box(g, accent, 19, 3, 3, 8);
+        box(g, "#d9fbff", 20, 2, 2, 4); box(g, "#315f83", 45, 8, 5, 9);
+        box(g, accent, 46, 3, 3, 8); box(g, "#d9fbff", 47, 2, 2, 4);
+        box(g, "#e3ffff", 26, 31, 2, 2); box(g, "#e3ffff", 40, 38, 2, 2);
+      } else if (variant === 3) {
+        // Le Dieu des Courants est entouré d'un anneau brisé par le vent.
+        box(g, "#234c4d", 23, 0, 19, 2); box(g, accent, 27, 1, 12, 2);
+        box(g, accent, 18, 4, 2, 5); box(g, "#c8fff1", 16, 2, 2, 3);
+        box(g, accent, 47, 6, 2, 7); box(g, "#c8fff1", 49, 4, 2, 3);
+        box(g, accent, 51, 34 + (f % 2), 8, 1); box(g, "#c8fff1", 55, 37, 5, 1);
+      } else if (variant === 4) {
+        // Chronos porte une couronne-horloge marquée de quatre repères.
+        box(g, "#4d385d", 23, 2, 22, 2); box(g, accent, 25, 0, 18, 2);
+        box(g, accent, 21, 4, 2, 4); box(g, accent, 45, 4, 2, 4);
+        box(g, "#fff0b6", 33, 2, 2, 5); box(g, "#fff0b6", 31, 5, 5, 1);
+        box(g, accent, 53, 21, 2, 2); box(g, "#fff0b6", 55, 20, 1, 4);
+      } else {
+        // L'Ultime Tempête est fendue par un halo d'éclipse rouge.
+        box(g, "#501f36", 22, 1, 8, 3); box(g, accent, 23, 0, 6, 2);
+        box(g, accent, 39, 0, 8, 3); box(g, "#ffd19a", 44, 1, 3, 2);
+        box(g, "#ffbd83", 18, 5, 2, 3); box(g, "#ffbd83", 49, 7, 2, 3);
+        box(g, accent, 31, 31, 7, 3); box(g, "#ffd19a", 33, 32, 3, 1);
+        if (f % 2 === 0) box(g, "#ffbd83", 50, 42, 4, 2);
+      }
+    })));
+
     return {
       shroom: shroomFrames,
       bat: batFrames,
       knight_red: redKnightFrames,
       knight_blue: blueKnightFrames,
       mage: mageFrames,
-      reaper: reaperFrames
+      reaper: reaperFrames,
+      reaperVariants
     };
   }
 
@@ -721,52 +765,118 @@
           }
         }
       }
+      if (wt.auroraColor) {
+        for (let band = 0; band < 2; band++) {
+          g.fillStyle = wt.auroraColor;
+          for (let x = 0; x < W; x += 8) {
+            if ((x + band * 13) % 48 > 38) continue;
+            const wave = Math.sin(x * 0.024 + band * 1.8) * 12 + Math.sin(x * 0.052 + band) * 4;
+            const y = 34 + band * 17 + Math.round(wave);
+            const width = 5 + ((x + band * 7) % 3) * 3;
+            g.globalAlpha = 0.08 + 0.055 * (0.5 + 0.5 * Math.sin(x * 0.018 + band));
+            g.fillRect(x, y, width, 1);
+            if ((x + band * 5) % 32 < 18) {
+              g.globalAlpha *= 0.55;
+              g.fillRect(x + 2, y + 2, Math.max(3, width - 3), 1);
+            }
+          }
+        }
+        g.globalAlpha = 1;
+        for (const [x, y] of [[42, 43], [121, 70], [361, 50], [416, 97]]) {
+          g.fillStyle = "rgba(230, 255, 232, 0.72)";
+          g.fillRect(x, y, 1, 1);
+          g.fillRect(x - 1, y, 3, 1);
+          g.fillRect(x, y - 1, 1, 3);
+        }
+      }
       g.fillStyle = "rgba(207, 242, 231, 0.20)";
       g.fillRect(0, H - 54, W, 54);
     }
     return c;
   }
 
-  function makeFarPeaksStrip(W) {
+  function makeFarPeaksStrip(W, worldTheme = null) {
     const c = makeCanvas(W, 185);
     const g = c.getContext("2d");
+    const wt = worldTheme || {};
     for (let x = 0; x < W; x++) {
       const wave = Math.sin(x * 0.025) * 20 + Math.cos(x * 0.068) * 10;
       const topY = Math.max(12, Math.min(175, Math.floor(96 + wave)));
-      g.fillStyle = "rgba(88, 128, 176, 0.45)";
+      g.globalAlpha = 0.50;
+      g.fillStyle = wt.farMountain || "#587aa0";
       g.fillRect(x, topY, 1, 185 - topY);
     }
+    g.globalAlpha = 1;
+    // Tours lointaines en gradins, éclairées par de petites fenêtres.
+    const ruin = wt.midMountain || "#2c3655";
+    g.fillStyle = ruin;
+    g.fillRect(62, 92, 12, 42); g.fillRect(58, 88, 20, 6); g.fillRect(65, 79, 6, 10);
+    g.fillRect(157, 106, 10, 31); g.fillRect(154, 102, 16, 5);
+    g.fillRect(416, 96, 13, 39); g.fillRect(412, 91, 21, 6); g.fillRect(420, 83, 5, 8);
+    g.fillStyle = wt.auroraColor || "#8de6d5";
+    g.globalAlpha = 0.62;
+    for (const [x, y] of [[66, 103], [66, 115], [160, 114], [421, 105], [421, 118]]) g.fillRect(x, y, 2, 3);
+    g.globalAlpha = 1;
     // Silhouette lointaine d'observatoire / remparts (Image 5)
-    g.fillStyle = "rgba(44, 34, 78, 0.65)";
+    g.fillStyle = ruin;
+    g.globalAlpha = 0.82;
     g.fillRect(320, 62, 34, 65);
     g.beginPath(); g.arc(337, 62, 17, Math.PI, 0); g.fill();
     g.fillStyle = "rgba(255, 175, 75, 0.85)";
     g.fillRect(331, 78, 3, 9);
     g.fillRect(338, 78, 3, 9);
+    g.globalAlpha = 1;
     return c;
   }
 
-  function makeMidHillsStrip(W) {
+  function makeMidHillsStrip(W, worldTheme = null) {
     const c = makeCanvas(W, 155);
     const g = c.getContext("2d");
+    const wt = worldTheme || {};
     for (let x = 0; x < W; x++) {
       const wave = Math.sin(x * 0.036 + 1.2) * 14 + Math.cos(x * 0.09) * 7;
       const topY = Math.max(24, Math.min(145, Math.floor(82 + wave)));
-      g.fillStyle = "rgba(43, 66, 98, 0.65)";
+      g.globalAlpha = 0.72;
+      g.fillStyle = wt.midMountain || "#2b4262";
       g.fillRect(x, topY, 1, 155 - topY);
+    }
+    g.globalAlpha = 1;
+    // Une lisière de petits arbres donne une échelle aux îles en arrière-plan.
+    g.fillStyle = wt.midForest || "#1c3348";
+    for (let i = 0; i < 13; i++) {
+      const x = (i * 41 + 13) % W;
+      const base = 68 + ((i * 17) % 13);
+      const crownW = 18 + (i % 3) * 5;
+      const crownH = 15 + (i % 4) * 3;
+      g.fillRect(x + Math.floor(crownW * 0.42), base - 1, 3, 34);
+      g.fillRect(x + 5, base - crownH + 4, crownW - 10, 4);
+      g.fillRect(x + 2, base - crownH + 8, crownW - 4, 5);
+      g.fillRect(x, base - crownH + 13, crownW, 5);
+      g.fillRect(x + 4, base - crownH + 18, crownW - 8, 4);
+      if (i % 3 === 0) {
+        g.fillStyle = wt.auroraColor || "#85d7c0";
+        g.globalAlpha = 0.48;
+        g.fillRect(x + 7, base - crownH + 9, 2, 2);
+        g.globalAlpha = 1;
+        g.fillStyle = wt.midForest || "#1c3348";
+      }
     }
     return c;
   }
 
-  function makePlatformCanvas(w, h, style = "grass", worldTheme = null) {
+  function makePlatformCanvas(w, h, style = "grass", worldTheme = null, seed = 0) {
     const c = makeCanvas(w, h);
     const g = c.getContext("2d");
     const wt = worldTheme || {};
+    const textureSeed = Math.abs(Math.trunc(seed));
     const grassEdge = wt.grassEdge || PALETTE.grassEdge;
     const grassTop = wt.grassTop || PALETTE.grassTop;
     const brickTop = wt.brickTop || PALETTE.brickTop;
     const brickFill = wt.brickFill || PALETTE.brickFill;
     const brickDark = wt.brickDark || PALETTE.brickDark;
+    const stoneBase = wt.stoneBase || PALETTE.stone;
+    const stoneLight = wt.stoneLight || PALETTE.stoneLight;
+    const stoneDark = wt.stoneDark || PALETTE.stoneDark;
 
     if (style === "moving") {
       g.fillStyle = "#2d3b59"; g.fillRect(0, 0, w, h);
@@ -786,21 +896,33 @@
       return c;
     }
     if (style === "bridge") {
-      g.fillStyle = PALETTE.stoneDark; g.fillRect(0, 0, w, h);
-      g.fillStyle = PALETTE.stoneLight; g.fillRect(0, 0, w, 2);
-      g.fillStyle = PALETTE.stone;
-      for (let x = 0; x < w; x += 12) g.fillRect(x + 1, 2, 10, h - 3);
+      g.fillStyle = stoneDark; g.fillRect(0, 0, w, h);
+      g.fillStyle = stoneLight; g.fillRect(0, 0, w, 2);
+      for (let x = 0; x < w; x += 12) {
+        g.fillStyle = stoneBase;
+        g.fillRect(x + 1, 2, 10, h - 3);
+        g.fillStyle = stoneLight;
+        g.fillRect(x + 2, 3, 7, 1);
+        g.fillStyle = stoneDark;
+        g.fillRect(x + 10, 3, 1, h - 4);
+      }
+      g.fillStyle = wt.auroraColor || "#a5e8d7";
+      g.fillRect(4 + (textureSeed % 13), 1, 3, 1);
       return c;
     }
     if (style === "stone") {
-      g.fillStyle = PALETTE.stone; g.fillRect(0, 0, w, h);
-      g.fillStyle = PALETTE.stoneLight; g.fillRect(0, 0, w, 2);
-      g.fillStyle = PALETTE.stoneDark; g.fillRect(0, h - 1, w, 1);
+      g.fillStyle = stoneBase; g.fillRect(0, 0, w, h);
+      g.fillStyle = stoneLight; g.fillRect(0, 0, w, 2);
+      g.fillStyle = stoneDark; g.fillRect(0, h - 1, w, 1);
       for (let y = 3; y < h - 2; y += 6) {
-        for (let x = (y % 12 === 3 ? 0 : 6); x < w; x += 12) g.fillRect(x, y, 1, 5);
+        const rowStart = (y % 12 === 3 ? 0 : 6) + (textureSeed % 5);
+        g.fillStyle = stoneDark;
+        for (let x = rowStart; x < w; x += 12) g.fillRect(x, y, 1, 5);
         g.fillRect(0, y, w, 1);
+        g.fillStyle = stoneLight;
+        for (let x = (rowStart + 2) % 13; x < w; x += 17) g.fillRect(x, y + 2, 2, 1);
       }
-      for (let x = 2; x < w - 4; x += 11) {
+      for (let x = 2 + (textureSeed % 7); x < w - 4; x += 11) {
         g.fillStyle = grassTop; g.fillRect(x, 0, 5, 2);
         g.fillStyle = grassEdge; g.fillRect(x + 1, 0, 3, 1);
       }
@@ -820,25 +942,25 @@
     g.fillRect(1, 7, Math.max(0, w - 2), Math.max(0, Math.min(h - 7, 15)));
 
     for (let y = 23; y < h; y += 12) {
-      g.fillStyle = y % 24 < 12 ? soilDeep : soilMid;
+      g.fillStyle = (y + textureSeed) % 24 < 12 ? soilDeep : soilMid;
       g.fillRect(0, y, w, 2);
-      g.fillStyle = y % 24 < 12 ? "#9a7650" : "#75543c";
+      g.fillStyle = (y + textureSeed) % 24 < 12 ? soilTop : soilMid;
       g.fillRect(3, y + 2, Math.max(0, w - 6), 1);
-      for (let x = (y % 24 === 11 ? 4 : 12); x < w; x += 24) {
+      for (let x = (y % 24 === 11 ? 4 : 12) + (textureSeed % 9); x < w; x += 24) {
         g.fillStyle = "#30282c";
         g.fillRect(x, y + 2, 1, 7);
-        g.fillStyle = "#a17c54";
+        g.fillStyle = stoneLight;
         g.fillRect(x + 1, y + 3, 2, 1);
       }
     }
 
     // Surface irrégulière, éclairée par le soleil sur le bord gauche.
     for (let x = 0; x < w; x += 4) {
-      const nib = ((x * 13 + h * 7) % 5 === 0) ? 1 : 0;
+      const nib = ((x * 13 + h * 7 + textureSeed * 3) % 5 === 0) ? 1 : 0;
       g.fillStyle = grassTop;
       g.fillRect(x, nib, Math.min(4, w - x), 3 - nib);
       g.fillStyle = grassEdge;
-      if ((x * 7 + h) % 9 < 4) g.fillRect(x, nib, 2, 1);
+      if ((x * 7 + h + textureSeed) % 9 < 4) g.fillRect(x, nib, 2, 1);
       g.fillStyle = "#315b36";
       g.fillRect(x + 1, 4, 1, 2);
       if ((x + h) % 7 === 0 && h > 12) {
@@ -849,12 +971,25 @@
 
     // Petites inclusions minérales, disposées de façon déterministe.
     for (let y = 10; y < h; y += 7) {
-      for (let x = ((y * 11) % 17) + 4; x < w - 2; x += 19) {
-        if ((x * 5 + y * 3) % 4 === 0) {
-          g.fillStyle = "#c19a68";
+      for (let x = ((y * 11 + textureSeed * 7) % 17) + 4; x < w - 2; x += 19) {
+        if ((x * 5 + y * 3 + textureSeed) % 4 === 0) {
+          g.fillStyle = wt.auroraColor || "#c19a68";
           g.fillRect(x, y, 2, 1);
-          g.fillStyle = "#443331";
+          g.fillStyle = soilDeep;
           g.fillRect(x + 1, y + 1, 2, 1);
+        }
+      }
+    }
+    // Racines fines sous les îlots: elles cassent la répétition des tranches.
+    if (h > 28 && style !== "bridge") {
+      for (let x = 14 + (textureSeed % 19); x < w - 5; x += 31) {
+        const len = 4 + ((x + textureSeed) % 9);
+        g.fillStyle = soilDeep;
+        g.fillRect(x, 22, 1, Math.min(len, h - 22));
+        if (len > 8 && x + 2 < w) {
+          g.fillRect(x, 28, 3, 1);
+          g.fillStyle = wt.grassTop || grassTop;
+          g.fillRect(x + 1, 29, 1, 2);
         }
       }
     }
@@ -892,9 +1027,19 @@
     const tw = Math.max(6, Math.round(10 * scale));
     const tx = Math.floor(w / 2 - tw / 2);
     const isViolet = canopy === "violet";
-    const leaf = isViolet
-      ? { outline: "#272239", shadow: "#423252", mid: "#754878", light: "#c275a6", shine: "#ffd19a", accent: "#e8a8d0" }
-      : { outline: "#173b3b", shadow: "#285744", mid: "#448754", light: "#78b955", shine: "#c8e978", accent: "#f5da83" };
+    const palettes = {
+      green: { outline: "#173b3b", shadow: "#285744", mid: "#448754", light: "#78b955", shine: "#c8e978", accent: "#f5da83" },
+      dream: { outline: "#18383d", shadow: "#28534f", mid: "#3c7567", light: "#69a184", shine: "#c1e4ad", accent: "#f4dda0" },
+      mint: { outline: "#173b43", shadow: "#24645f", mid: "#368b81", light: "#68c7a7", shine: "#c5f3c4", accent: "#fff0a5" },
+      amber: { outline: "#49302f", shadow: "#745039", mid: "#a77744", light: "#d1a653", shine: "#f1d887", accent: "#ffd58e" },
+      gold: { outline: "#4a3031", shadow: "#84553a", mid: "#bf7740", light: "#e1aa56", shine: "#ffe69a", accent: "#fff2bd" },
+      ice: { outline: "#263d5a", shadow: "#385d78", mid: "#568cab", light: "#86c4d7", shine: "#d8f7ff", accent: "#a9edff" },
+      jade: { outline: "#1d4545", shadow: "#286c5b", mid: "#3a9672", light: "#71c591", shine: "#c8f0a8", accent: "#a9fff0" },
+      violet: { outline: "#272239", shadow: "#423252", mid: "#754878", light: "#c275a6", shine: "#ffd19a", accent: "#e8a8d0" },
+      ember: { outline: "#3a202e", shadow: "#663240", mid: "#9c4350", light: "#cf6657", shine: "#ffb17e", accent: "#ffd28e" }
+    };
+    const leaf = palettes[canopy] || palettes.green;
+    const isLuminous = !["green", "dream"].includes(canopy);
 
     // Ombre portée en marches, puis tronc en trois valeurs.
     g.fillStyle = "rgba(16, 25, 32, 0.32)";
@@ -962,11 +1107,11 @@
         g.fillRect(x + 2, y + 2, 2, 1);
       }
     }
-    if (isViolet) {
+    if (isLuminous) {
       for (const [fx, fy] of [[w * 0.30, h * 0.31], [w * 0.69, h * 0.36], [w * 0.49, h * 0.46]]) {
-        g.fillStyle = "rgba(111, 235, 255, 0.20)";
+        g.fillStyle = "rgba(210, 245, 255, 0.18)";
         g.fillRect(Math.round(fx) - 3, Math.round(fy) - 3, 7, 7);
-        g.fillStyle = "#72edff";
+        g.fillStyle = leaf.accent;
         g.fillRect(Math.round(fx), Math.round(fy), 2, 2);
         g.fillStyle = "#e4ffff";
         g.fillRect(Math.round(fx), Math.round(fy), 1, 1);

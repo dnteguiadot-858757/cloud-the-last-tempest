@@ -25,9 +25,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
-      border: 2px solid #2d3e66;
-      background: #1a2644;
+      box-shadow: 0 0 0 1px rgba(182, 235, 218, 0.18), 0 0 34px rgba(104, 215, 199, 0.12), 0 20px 60px rgba(0, 0, 0, 0.8);
+      border: 2px solid #526d86;
+      background: #101a2b;
     }
     canvas#game {
       width: 100%;
@@ -39,7 +39,7 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(11, 15, 30, 0.88);
+      background: radial-gradient(ellipse at 50% 44%, rgba(24, 39, 64, 0.78), rgba(8, 13, 27, 0.94));
       display: none;
       flex-direction: column;
       align-items: center;
@@ -53,8 +53,8 @@
     .overlay h1 {
       font-size: clamp(15px, 2.3vw, 28px);
       letter-spacing: 2px;
-      color: #fff6bd;
-      text-shadow: 2px 2px 0 #101626;
+      color: #f5e8bd;
+      text-shadow: 2px 2px 0 #101626, 0 0 14px rgba(138, 221, 200, 0.28);
     }
     .overlay p {
       font-size: clamp(10px, 1.2vw, 13px);
@@ -64,8 +64,8 @@
     }
     .hero-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .hero-card {
-      background: rgba(25, 36, 66, 0.92);
-      border: 2px solid #4c6294;
+      background: linear-gradient(180deg, rgba(34, 49, 75, 0.96), rgba(17, 27, 49, 0.96));
+      border: 2px solid #526d86;
       padding: 7px 10px;
       width: 130px;
       cursor: pointer;
@@ -74,11 +74,11 @@
       align-items: center;
       gap: 4px;
     }
-    .hero-card:hover { border-color: #8ad1d6; }
+    .hero-card:hover { border-color: #a4f1d1; transform: translateY(-2px); }
     .hero-card.selected {
-      border-color: #ffe86b;
-      background: rgba(45, 65, 112, 0.95);
-      box-shadow: 0 0 10px rgba(255, 232, 107, 0.35);
+      border-color: #f4d88c;
+      background: linear-gradient(180deg, rgba(55, 78, 105, 0.98), rgba(25, 47, 64, 0.98));
+      box-shadow: 0 0 13px rgba(155, 232, 202, 0.20);
     }
     .hero-card canvas { width: 44px; height: 44px; image-rendering: pixelated; }
     .hero-card strong { font-size: 11px; color: #ffffff; }
@@ -89,14 +89,21 @@
       font-family: inherit;
       font-size: clamp(10px, 1.15vw, 13px);
       padding: 6px 12px;
-      background: #2f4b78;
+      background: linear-gradient(180deg, #3b5875, #263d5d);
       color: #f4f9ff;
-      border: 2px solid #8ad1d6;
+      border: 2px solid #8bc9c4;
       cursor: pointer;
+      box-shadow: 0 2px 0 rgba(4, 8, 18, 0.55);
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
     }
-    button:hover:not(:disabled) { background: #3f66a1; }
+    button:hover:not(:disabled) { background: linear-gradient(180deg, #4c7890, #315570); border-color: #b4efd3; transform: translateY(-1px); }
+    button:focus-visible, .hero-card:focus-visible { outline: 2px solid #ffe6a2; outline-offset: 2px; }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.selected { border-color: #ffe86b; background: #46669c; }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+      .hero-card:hover { transform: none; }
+    }
 
     .panel-box {
       background: rgba(20, 29, 54, 0.95);
@@ -299,19 +306,19 @@
     </div>
   </div>
 
-  <script defer src="web/src/core/events.js"></script>
-  <script defer src="web/src/core/settings_system.js"></script>
-  <script defer src="web/src/core/audio_manager.js"></script>
-  <script defer src="web/src/core/save_system.js"></script>
-  <script defer src="web/src/core/input_controller.js"></script>
-  <script defer src="web/src/graphics/pixel_art.js?v=2"></script>
-  <script defer src="web/src/world/level_catalog.js"></script>
-  <script defer src="web/src/player/player_controller.js"></script>
-  <script defer src="web/src/combat/ability_system.js"></script>
-  <script defer src="web/src/enemies/enemy_ai.js"></script>
-  <script defer src="web/src/enemies/enemy_system.js"></script>
-  <script defer src="web/src/world/world_manager.js"></script>
-  <script defer src="web/src/ui/ui_manager.js?v=2"></script>
-  <script defer src="web/src/game.js"></script>
+  <script defer src="web/src/core/events.js?v=3"></script>
+  <script defer src="web/src/core/settings_system.js?v=3"></script>
+  <script defer src="web/src/core/audio_manager.js?v=3"></script>
+  <script defer src="web/src/core/save_system.js?v=3"></script>
+  <script defer src="web/src/core/input_controller.js?v=3"></script>
+  <script defer src="web/src/graphics/pixel_art.js?v=3"></script>
+  <script defer src="web/src/world/level_catalog.js?v=3"></script>
+  <script defer src="web/src/player/player_controller.js?v=3"></script>
+  <script defer src="web/src/combat/ability_system.js?v=3"></script>
+  <script defer src="web/src/enemies/enemy_ai.js?v=3"></script>
+  <script defer src="web/src/enemies/enemy_system.js?v=3"></script>
+  <script defer src="web/src/world/world_manager.js?v=3"></script>
+  <script defer src="web/src/ui/ui_manager.js?v=3"></script>
+  <script defer src="web/src/game.js?v=3"></script>
 </body>
 </html>

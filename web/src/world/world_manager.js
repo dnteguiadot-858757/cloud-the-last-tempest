@@ -37,6 +37,11 @@
       this.WORLD_WIDTH = levelData.worldWidth;
       this.currentFriction = levelData.world.friction || 1.0;
       this.isBossLevel = !!levelData.isBossLevel;
+      this.farPeaksImg = this.pixelArt.makeFarPeaksStrip(this.W, this.worldTheme);
+      this.midHillsImg = this.pixelArt.makeMidHillsStrip(this.W, this.worldTheme);
+      this.treeBig = this.pixelArt.makeTreeSprite(1.25, this.worldTheme.treePalette || "green");
+      this.treeMed = this.pixelArt.makeTreeSprite(0.95, this.worldTheme.treePalette || "green");
+      this.treeGlow = this.pixelArt.makeTreeSprite(1.15, this.worldTheme.glowPalette || "violet");
       this.sanctuaryPos = { ...levelData.sanctuaryPos };
       this.respawnPos = { ...levelData.spawnPos };
 
@@ -45,7 +50,7 @@
 
       this.platforms = levelData.platforms.map((p) => ({
         ...p,
-        tex: this.pixelArt.makePlatformCanvas(p.w, p.h, p.style, this.worldTheme)
+        tex: this.pixelArt.makePlatformCanvas(p.w, p.h, p.style, this.worldTheme, p.x)
       }));
 
       this.movingPlatforms = (levelData.movingPlatforms || []).map((m) => ({
@@ -53,7 +58,7 @@
         dir: 1,
         dx: 0,
         dy: 0,
-        tex: this.pixelArt.makePlatformCanvas(m.w, m.h, "moving", this.worldTheme)
+        tex: this.pixelArt.makePlatformCanvas(m.w, m.h, "moving", this.worldTheme, m.x)
       }));
 
       this.crumblingPlatforms = (levelData.crumblingPlatforms || []).map((c) => ({
@@ -62,7 +67,7 @@
         state: "idle",
         timer: 0,
         hidden: false,
-        tex: this.pixelArt.makePlatformCanvas(c.w, c.h, "crumble", this.worldTheme)
+        tex: this.pixelArt.makePlatformCanvas(c.w, c.h, "crumble", this.worldTheme, c.x)
       }));
 
       this.spikes = (levelData.spikes || []).map((s) => ({

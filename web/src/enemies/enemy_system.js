@@ -56,6 +56,7 @@
           e.maxHp = e.hp;
           e.damage = s.bossDamage || e.damage;
           e.worldIdx = s.worldIdx || 0;
+          e.bossColor = levelData.world.bossColor || "#c84bff";
           e.isBoss = true;
         }
       });
