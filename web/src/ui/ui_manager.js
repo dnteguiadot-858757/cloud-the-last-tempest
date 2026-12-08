@@ -43,9 +43,18 @@
         const cx = Math.round(c.x - camLeft * 0.14);
         const cy = Math.round(c.y - camTop * 0.04);
         if (cx + c.w < -20 || cx > W + 20) continue;
-        ctx.fillStyle = duskFactor > 0.5 ? "rgba(130, 95, 175, 0.24)" : "rgba(255, 255, 255, 0.34)";
-        ctx.fillRect(cx + 4, cy, c.w - 8, c.h);
-        ctx.fillRect(cx, cy + 3, c.w, c.h - 4);
+        const cloudTint = duskFactor > 0.5 ? "rgba(194, 151, 222, 0.36)" : "rgba(255, 255, 255, 0.50)";
+        const cloudShade = duskFactor > 0.5 ? "rgba(93, 83, 153, 0.20)" : "rgba(164, 222, 234, 0.28)";
+        ctx.fillStyle = cloudShade;
+        ctx.fillRect(cx + 5, cy + c.h - 2, c.w - 10, 3);
+        ctx.fillRect(cx + 11, cy + c.h, c.w - 22, 2);
+        ctx.fillStyle = cloudTint;
+        ctx.fillRect(cx + 4, cy + 3, c.w - 8, c.h - 1);
+        ctx.fillRect(cx + 10, cy, Math.max(5, c.w * 0.34), c.h + 3);
+        ctx.fillRect(cx + c.w * 0.42, cy + 1, Math.max(5, c.w * 0.34), c.h + 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        ctx.fillRect(cx + 11, cy + 1, Math.max(4, c.w * 0.28), 2);
+        ctx.fillRect(cx + 5, cy + 4, Math.max(4, c.w * 0.18), 1);
       }
 
       const farOff = -((Math.round(camLeft * 0.18) % W + W) % W);
@@ -143,17 +152,30 @@
         if (!cr.broken) ctx.drawImage(world.crateImg, cr.x - 7, cr.y - 14);
       }
 
-      // Flore
+      // Herbes en petits bouquets animés et fleurs à cœur lumineux.
       for (const fl of world.flora) {
         if (fl.x < camLeft - 10 || fl.x > camLeft + W + 10) continue;
-        if (fl.kind <= 2) {
-          ctx.fillStyle = world.worldTheme.grassEdge || "#b8f244";
-          ctx.fillRect(fl.x, fl.y - 3, 1, 3);
-        } else {
-          ctx.fillStyle = world.worldTheme.grassTop || "#48995a";
-          ctx.fillRect(fl.x + 1, fl.y - 3, 1, 3);
-          ctx.fillStyle = fl.kind === 3 ? "#fff28c" : "#8ce9ff";
-          ctx.fillRect(fl.x, fl.y - 5, 3, 2);
+        const sway = Math.round(Math.sin(tNow * 2.7 + fl.x * 0.13) * 1.2);
+        const base = Math.round(fl.x);
+        const height = 3 + fl.kind % 3;
+        ctx.fillStyle = "rgba(20, 40, 36, 0.28)";
+        ctx.fillRect(base - 3, fl.y - 1, 7, 1);
+        ctx.fillStyle = world.worldTheme.grassTop || "#48995a";
+        ctx.fillRect(base - 3 + sway, fl.y - height, 1, height);
+        ctx.fillRect(base + sway, fl.y - height - 1, 1, height + 1);
+        ctx.fillRect(base + 3 + sway, fl.y - height + 1, 1, height - 1);
+        ctx.fillStyle = world.worldTheme.grassEdge || "#b8f244";
+        ctx.fillRect(base - 3 + sway, fl.y - height, 1, 2);
+        ctx.fillRect(base + sway, fl.y - height - 1, 1, 2);
+        ctx.fillStyle = "#315d40";
+        ctx.fillRect(base - 1 + sway, fl.y - 2, 2, 1);
+        if (fl.kind >= 3) {
+          const bloom = fl.kind === 3 ? "#ffe99b" : fl.kind === 4 ? "#d7b7ff" : "#a8f4ed";
+          ctx.fillStyle = bloom;
+          ctx.fillRect(base + sway, fl.y - height - 3, 3, 2);
+          ctx.fillRect(base - 1 + sway, fl.y - height - 2, 1, 1);
+          ctx.fillStyle = "#fff8d5";
+          ctx.fillRect(base + 1 + sway, fl.y - height - 2, 1, 1);
         }
       }
 
@@ -161,10 +183,16 @@
       for (const m of world.mushrooms) {
         const sy2 = 1 - m.squash * 0.35;
         const mh = Math.round(10 * sy2);
-        ctx.fillStyle = "#e8d6be"; ctx.fillRect(m.x - 3, m.y - 6, 6, 6);
-        ctx.fillStyle = "#d95b7a"; ctx.fillRect(m.x - 10, m.y - mh - 4, 20, 6);
-        ctx.fillStyle = "#ffa1b5"; ctx.fillRect(m.x - 8, m.y - mh - 5, 16, 2);
-        ctx.fillStyle = "#fff5d6"; ctx.fillRect(m.x - 6, m.y - mh - 2, 3, 2); ctx.fillRect(m.x + 2, m.y - mh - 3, 3, 2);
+        ctx.fillStyle = "rgba(17, 28, 34, 0.30)"; ctx.fillRect(m.x - 12, m.y - 1, 24, 2);
+        ctx.fillStyle = "#765348"; ctx.fillRect(m.x - 4, m.y - 7, 8, 7);
+        ctx.fillStyle = "#e8d6be"; ctx.fillRect(m.x - 3, m.y - 7, 5, 6);
+        ctx.fillStyle = "#fff1d0"; ctx.fillRect(m.x - 2, m.y - 6, 2, 3);
+        ctx.fillStyle = "#6b2949"; ctx.fillRect(m.x - 11, m.y - mh - 3, 22, 7);
+        ctx.fillStyle = "#b73861"; ctx.fillRect(m.x - 9, m.y - mh - 4, 18, 6);
+        ctx.fillStyle = "#ef7086"; ctx.fillRect(m.x - 7, m.y - mh - 5, 13, 2);
+        ctx.fillStyle = "#fff0d2"; ctx.fillRect(m.x - 6, m.y - mh - 2, 3, 2);
+        ctx.fillRect(m.x + 3, m.y - mh - 3, 3, 2);
+        ctx.fillStyle = "#7c3150"; ctx.fillRect(m.x - 9, m.y - mh + 2, 18, 1);
       }
 
       // Coffres
@@ -225,9 +253,16 @@
         if (e.dead) continue;
         if (e.x < camLeft - 60 || e.x > camLeft + W + 60) continue;
         const frames = enemySystem.sprites[e.type];
-        const fi = Math.floor(e.animTime * 5) % frames.length;
+        const animRate = e.aiState === "ATTACK" ? 12 : e.isFlying ? 9 : 7;
+        const fi = Math.floor(e.animTime * animRate) % frames.length;
         const spr = frames[fi];
         ctx.save();
+        const shadowW = Math.max(12, Math.round(spr.width * 0.66));
+        const shadowY = Math.round(e.y + (e.isFlying ? e.h * 0.58 : e.h * 0.44));
+        ctx.fillStyle = "rgba(13, 20, 31, 0.30)";
+        ctx.fillRect(Math.round(e.x - shadowW * 0.42), shadowY, Math.round(shadowW * 0.84), 2);
+        ctx.fillStyle = "rgba(13, 20, 31, 0.18)";
+        ctx.fillRect(Math.round(e.x - shadowW * 0.28), shadowY + 2, Math.round(shadowW * 0.56), 1);
         ctx.translate(Math.round(e.x), Math.round(e.y));
         ctx.scale(e.facing, 1);
         ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);

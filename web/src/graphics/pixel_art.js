@@ -388,155 +388,276 @@
     };
   }
 
-  // ---------------------------------------------------------------------------
-  // Ennemis Pixel Art inspirés des visuels fournis (Images 2, 6, 8, 9, 10)
-  // ---------------------------------------------------------------------------
+  // Créatures dessinées en couches de pixels : contour, matière, lumière,
+  // reflets et détails d'animation restent lisibles à l'échelle du jeu.
   function buildEnemySprites() {
-    // 1. Champignon Monstre (Image 10)
-    const shroomFrames = [0, 1].map((f) => {
-      const c = makeCanvas(24, 24);
-      const g = c.getContext("2d");
-      const sq = f === 1 ? 1 : 0;
-      // Chapeau rouge à pois blancs
-      g.fillStyle = "#5c1424"; g.fillRect(3, 2 + sq, 18, 8);
-      g.fillStyle = "#b82a46"; g.fillRect(4, 3 + sq, 16, 6);
-      g.fillStyle = "#f2dfce"; g.fillRect(6, 3 + sq, 3, 2); g.fillRect(14, 4 + sq, 3, 2);
-      // Pied beige & visage grinçant
-      g.fillStyle = "#c4b099"; g.fillRect(7, 10 + sq, 10, 13 - sq);
-      g.fillStyle = "#e0ceb8"; g.fillRect(8, 10 + sq, 8, 12 - sq);
-      // Yeux blancs & bouche dentée
-      g.fillStyle = "#ffffff"; g.fillRect(9, 12 + sq, 2, 2); g.fillRect(13, 12 + sq, 2, 2);
-      g.fillStyle = "#2b1016"; g.fillRect(9, 16 + sq, 6, 3);
-      g.fillStyle = "#ffffff"; g.fillRect(9, 16 + sq, 1, 1); g.fillRect(11, 16 + sq, 1, 1); g.fillRect(13, 16 + sq, 1, 1);
-      // Petits bras griffus
-      g.fillStyle = "#c4b099"; g.fillRect(4, 14 + sq, 3, 3); g.fillRect(17, 14 + sq, 3, 3);
+    const frame = (w, h, paint) => {
+      const c = makeCanvas(w, h), g = c.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      paint(g);
       return c;
+    };
+    const box = (g, color, x, y, w, h) => {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+    };
+
+    const shroomFrames = Array.from({ length: 4 }, (_, f) => {
+      const bob = f === 1 ? -2 : f === 2 ? 1 : 0;
+      const squash = f === 2 ? 2 : 0;
+      return frame(32, 38, (g) => {
+        box(g, "rgba(14, 23, 31, 0.35)", 7, 34, 19, 2);
+        // Pied charnu, ombre à droite et reflets crème.
+        box(g, "#493034", 10, 17 + bob, 13, 17 - squash);
+        box(g, "#c3ad8d", 11, 18 + bob, 10, 14 - squash);
+        box(g, "#ead6b0", 12, 18 + bob, 5, 12 - squash);
+        box(g, "#8c745f", 20, 20 + bob, 3, 12 - squash);
+        box(g, "#f4e4c4", 13, 19 + bob, 2, 2);
+        box(g, "#493034", 7, 23 + bob, 4, 5);
+        box(g, "#493034", 22, 22 + bob, 4, 6);
+        box(g, "#c3ad8d", 6, 21 + bob, 5, 3);
+        box(g, "#ead6b0", 23, 21 + bob, 4, 3);
+        box(g, "#493034", 4, 22 + bob, 3, 2);
+        box(g, "#493034", 25, 22 + bob, 3, 2);
+        // Chapeau rouge en plusieurs rangées pour une silhouette de champignon.
+        box(g, "#351b2b", 8, 9 + bob + squash, 16, 3);
+        box(g, "#351b2b", 5, 12 + bob + squash, 22, 3);
+        box(g, "#351b2b", 3, 15 + bob + squash, 26, 3);
+        box(g, "#5a1e36", 7, 10 + bob + squash, 18, 6);
+        box(g, "#a82d4c", 5, 13 + bob + squash, 20, 4);
+        box(g, "#e45469", 7, 10 + bob + squash, 13, 2);
+        box(g, "#f18a86", 9, 10 + bob + squash, 7, 1);
+        box(g, "#4e1e35", 4, 16 + bob + squash, 24, 2);
+        // Taches ivoire, ombrées en dessous.
+        for (const [x, y, w] of [[8, 12, 4], [18, 11, 4], [13, 15, 3]]) {
+          box(g, "#842743", x + 1, y + 1 + bob + squash, w, 2);
+          box(g, "#fff0d2", x, y + bob + squash, w, 2);
+          box(g, "#fffaf0", x, y + bob + squash, Math.max(1, w - 1), 1);
+        }
+        // Visage malicieux : yeux vert d'or et petites dents.
+        box(g, "#422330", 12, 23 + bob, 3, 4);
+        box(g, "#422330", 19, 23 + bob, 3, 4);
+        box(g, "#f8d977", 13, 24 + bob, 2, 2);
+        box(g, "#f8d977", 20, 24 + bob, 2, 2);
+        box(g, "#261d2a", 13, 29 + bob, 9, 3);
+        box(g, "#fff0d2", 14, 29 + bob, 2, 2);
+        box(g, "#fff0d2", 18, 29 + bob, 2, 2);
+        box(g, "#e45469", 10, 27 + bob, 2, 1);
+        box(g, "#e45469", 23, 27 + bob, 2, 1);
+        if (f === 3) {
+          box(g, "rgba(255, 228, 140, 0.55)", 2, 8, 2, 2);
+          box(g, "#fff5c4", 1, 7, 1, 1);
+        }
+      });
     });
 
-    // 2. Chauve-souris d'Éther à 3 yeux (Image 6)
-    const batFrames = [0, 1].map((f) => {
-      const c = makeCanvas(28, 20);
-      const g = c.getContext("2d");
-      // Corps violet arrondi + oreilles
-      g.fillStyle = "#191124"; g.fillRect(10, 5, 8, 10);
-      g.fillStyle = "#694c8a"; g.fillRect(11, 6, 6, 8);
-      g.fillRect(11, 4, 2, 2); g.fillRect(15, 4, 2, 2);
-      // 3 yeux ambre lumineux
-      g.fillStyle = "#ffbf5e";
-      g.fillRect(13, 7, 2, 2);
-      g.fillRect(11, 10, 2, 2);
-      g.fillRect(15, 10, 2, 2);
-      // Grandes ailes déployées
-      g.fillStyle = "#483366";
-      if (f === 0) {
-        g.fillRect(2, 5, 8, 5); g.fillRect(18, 5, 8, 5);
-        g.fillStyle = "#2b1d40"; g.fillRect(4, 10, 4, 2); g.fillRect(20, 10, 4, 2);
-      } else {
-        g.fillRect(3, 10, 7, 5); g.fillRect(18, 10, 7, 5);
+    const batFrames = Array.from({ length: 4 }, (_, f) => frame(40, 30, (g) => {
+      const wings = [
+        [[3, 7, 12, 6], [25, 7, 12, 6], [6, 13, 8, 4], [26, 13, 8, 4]],
+        [[2, 4, 12, 5], [26, 4, 12, 5], [6, 9, 8, 5], [26, 9, 8, 5]],
+        [[5, 10, 10, 7], [25, 10, 10, 7], [8, 16, 7, 3], [25, 16, 7, 3]],
+        [[7, 13, 9, 5], [24, 13, 9, 5], [10, 18, 6, 2], [24, 18, 6, 2]]
+      ][f];
+      box(g, "rgba(40, 20, 59, 0.25)", 9, 26, 22, 2);
+      for (const [x, y, w, h] of wings) box(g, "#201b35", x, y, w, h);
+      const wingTint = f % 2 ? "#66477f" : "#795497";
+      box(g, wingTint, 4, wings[0][1] + 1, 10, 3);
+      box(g, wingTint, 26, wings[1][1] + 1, 10, 3);
+      box(g, "#382b52", 7, 14, 8, 3);
+      box(g, "#382b52", 25, 14, 8, 3);
+      box(g, "#171729", 14, 6, 12, 18);
+      box(g, "#3a2c5e", 15, 7, 10, 15);
+      box(g, "#705493", 16, 8, 4, 9);
+      box(g, "#9b79b7", 17, 8, 2, 4);
+      box(g, "#211a34", 14, 3, 4, 6);
+      box(g, "#211a34", 22, 3, 4, 6);
+      box(g, "#a77cb8", 15, 3, 2, 3);
+      box(g, "#a77cb8", 23, 3, 2, 3);
+      box(g, "rgba(255, 173, 85, 0.24)", 17, 11, 9, 8);
+      box(g, "#ffc66e", 17, 11, 2, 2);
+      box(g, "#ffc66e", 21, 15, 2, 2);
+      box(g, "#fff2bd", 17, 11, 1, 1);
+      box(g, "#fff2bd", 21, 15, 1, 1);
+      box(g, "#211a34", 16, 23, 3, 4);
+      box(g, "#211a34", 22, 23, 3, 4);
+      box(g, "#d9a6ef", 12, 11, 2, 1);
+      box(g, "#d9a6ef", 26, 11, 2, 1);
+    }));
+
+    const redKnightFrames = Array.from({ length: 4 }, (_, f) => frame(34, 42, (g) => {
+      const step = f === 1 ? 2 : f === 3 ? -2 : 0;
+      const swordY = f === 2 ? 9 : f === 3 ? 13 : 11;
+      box(g, "rgba(17, 20, 31, 0.34)", 8, 39, 20, 2);
+      box(g, "#301d2a", 5, 15, 8, 22);
+      box(g, "#791f35", 6, 15, 6, 19);
+      box(g, "#c63a48", 6, 16, 2, 12);
+      box(g, "#f08069", 8, 18, 1, 5);
+      box(g, "#201e2d", 11 + step, 33, 5, 7);
+      box(g, "#201e2d", 20 - step, 33, 5, 7);
+      box(g, "#746c76", 10 + step, 38, 7, 2);
+      box(g, "#746c76", 19 - step, 38, 7, 2);
+      // Armure segmentée, avec plaques et reflets de métal.
+      box(g, "#211f31", 9, 14, 17, 20);
+      box(g, "#48495d", 10, 16, 15, 15);
+      box(g, "#79829a", 11, 16, 5, 5);
+      box(g, "#596174", 16, 17, 8, 8);
+      box(g, "#b7a989", 12, 17, 2, 2);
+      box(g, "#303045", 11, 23, 13, 7);
+      box(g, "#9e3447", 12, 25, 11, 4);
+      box(g, "#e25455", 13, 25, 5, 2);
+      box(g, "#211f31", 7, 16, 5, 9);
+      box(g, "#898697", 7, 16, 4, 5);
+      box(g, "#211f31", 23, 16, 5, 9);
+      box(g, "#777789", 24, 17, 4, 4);
+      // Casque en trois plans et braises à la place du visage.
+      box(g, "#211f31", 11, 5, 15, 12);
+      box(g, "#737487", 12, 6, 12, 8);
+      box(g, "#a7a2a0", 13, 6, 4, 4);
+      box(g, "#363548", 17, 7, 7, 7);
+      box(g, "#1d1d2c", 13, 10, 10, 4);
+      box(g, "#ff784e", 14, 11, 3, 2);
+      box(g, "#ff784e", 20, 11, 3, 2);
+      box(g, "#fff2b4", 15, 11, 1, 1);
+      box(g, "#fff2b4", 21, 11, 1, 1);
+      box(g, "#8e263d", 16, 2, 6, 4);
+      box(g, "#d94a4a", 18, 1, 4, 3);
+      box(g, "#ffab70", 20, 2, 2, 1);
+      // Épée et garde.
+      box(g, "#3a2a2b", 27, swordY + 7, 3, 13);
+      box(g, "#c6cad4", 28, swordY, 2, 11);
+      box(g, "#f9efd1", 28, swordY + 1, 1, 8);
+      box(g, "#d49a54", 25, swordY + 9, 7, 2);
+      box(g, "#f3c77a", 28, swordY + 9, 2, 4);
+    }));
+
+    const blueKnightFrames = Array.from({ length: 4 }, (_, f) => frame(38, 44, (g) => {
+      const step = f === 1 ? 2 : f === 3 ? -2 : 0;
+      const bob = f === 2 ? -1 : 0;
+      box(g, "rgba(13, 25, 36, 0.38)", 7, 41, 24, 2);
+      box(g, "#d5a64c", 9, 4, 4, 8);
+      box(g, "#f5d681", 10, 2, 3, 5);
+      box(g, "#d5a64c", 25, 4, 4, 8);
+      box(g, "#f5d681", 25, 2, 3, 5);
+      box(g, "#142838", 11, 8 + bob, 16, 12);
+      box(g, "#287c9a", 12, 9 + bob, 14, 9);
+      box(g, "#54c3d4", 13, 9 + bob, 6, 4);
+      box(g, "#a1f3e8", 14, 10 + bob, 3, 2);
+      box(g, "#132436", 17, 13 + bob, 8, 5);
+      box(g, "#ffdc7b", 16, 14 + bob, 3, 2);
+      box(g, "#ffdc7b", 22, 14 + bob, 3, 2);
+      box(g, "#152838", 8, 19, 22, 15);
+      box(g, "#287c9a", 10, 20, 18, 12);
+      box(g, "#51b8d0", 11, 20, 14, 4);
+      box(g, "#90e4e1", 12, 21, 7, 2);
+      box(g, "#195671", 20, 22, 6, 8);
+      box(g, "#d9aa55", 17, 20, 3, 13);
+      box(g, "#f6d478", 18, 20, 1, 11);
+      box(g, "#172536", 9 + step, 33, 7, 8);
+      box(g, "#172536", 22 - step, 33, 7, 8);
+      box(g, "#596c7b", 8 + step, 39, 9, 3);
+      box(g, "#596c7b", 21 - step, 39, 9, 3);
+      // Hallebarde, métal froid et bord lumineux.
+      box(g, "#624a39", 32, 14 - bob, 2, 26);
+      box(g, "#b9d6dc", 30, 11 - bob, 6, 7);
+      box(g, "#efffff", 32, 10 - bob, 3, 5);
+      box(g, "#67d8e8", 30, 16 - bob, 5, 2);
+      box(g, "#dcae62", 29, 24, 5, 2);
+    }));
+
+    const mageFrames = Array.from({ length: 4 }, (_, f) => frame(34, 44, (g) => {
+      const bob = f === 1 ? -2 : f === 3 ? 1 : 0;
+      const orb = f % 2 ? "#ffeaa1" : "#9ef6ff";
+      box(g, "rgba(24, 19, 39, 0.30)", 8, 41, 18, 2);
+      box(g, "#211c31", 8, 19 + bob, 20, 18);
+      box(g, "#633454", 10, 20 + bob, 16, 15);
+      box(g, "#9b526a", 11, 21 + bob, 7, 12);
+      box(g, "#4e294b", 18, 22 + bob, 6, 13);
+      box(g, "#2b2338", 10, 31 + bob, 16, 5);
+      box(g, "#b56876", 11, 32 + bob, 7, 2);
+      box(g, "#221d31", 10, 8 + bob, 15, 14);
+      box(g, "#54304d", 11, 9 + bob, 12, 10);
+      box(g, "#1d1a2b", 12, 14 + bob, 11, 5);
+      box(g, "#f8c963", 14, 15 + bob, 3, 2);
+      box(g, "#f8c963", 19, 15 + bob, 3, 2);
+      box(g, "#fff3bd", 15, 15 + bob, 1, 1);
+      box(g, "#fff3bd", 20, 15 + bob, 1, 1);
+      box(g, "#261c31", 8, 8 + bob, 19, 4);
+      box(g, "#402445", 7, 6 + bob, 20, 4);
+      box(g, "#714263", 9, 5 + bob, 15, 3);
+      box(g, "#be7180", 11, 5 + bob, 7, 2);
+      box(g, "#f1d68c", 18, 19 + bob, 4, 3);
+      // Bâton incrusté d'une gemme, avec petite lueur en damier.
+      box(g, "#47332f", 28, 12, 2, 29);
+      box(g, "#b58b5a", 28, 15, 1, 20);
+      box(g, "rgba(137, 229, 255, 0.20)", 25, 3 + bob, 8, 8);
+      box(g, "#4fcce0", 27, 5 + bob, 5, 5);
+      box(g, orb, 28, 4 + bob, 3, 4);
+      box(g, "#fff7d0", 28, 4 + bob, 1, 1);
+      box(g, "#f2d184", 25, 39, 6, 2);
+    }));
+
+    const reaperFrames = Array.from({ length: 6 }, (_, f) => frame(68, 68, (g) => {
+      const bob = f === 1 || f === 4 ? -2 : f === 3 ? 1 : 0;
+      const armLift = f === 2 || f === 5 ? -5 : 0;
+      const hem = f % 2;
+      box(g, "rgba(12, 10, 25, 0.34)", 10, 63, 49, 3);
+      // Halo en fragments, jamais un disque lisse.
+      box(g, "rgba(174, 57, 255, 0.14)", 16, 11 + bob, 36, 39);
+      box(g, "rgba(255, 117, 104, 0.16)", 22, 5 + bob, 24, 47);
+      // Bras et manteau en pans déchirés.
+      box(g, "#191624", 17, 22 + bob, 34, 31);
+      box(g, "#2d2136", 13, 27 + bob, 8, 25);
+      box(g, "#2d2136", 48, 25 + bob + armLift, 9, 26);
+      box(g, "#54283f", 16, 30 + bob, 8, 21);
+      box(g, "#6b3449", 50, 29 + bob + armLift, 5, 19);
+      box(g, "#120f1d", 17, 49 + bob, 7, 11 + hem);
+      box(g, "#120f1d", 25, 52 + bob + hem, 7, 9);
+      box(g, "#120f1d", 34, 50 + bob, 7, 12 - hem);
+      box(g, "#120f1d", 43, 52 + bob + hem, 8, 9);
+      box(g, "#bd4959", 21, 47 + bob, 2, 7);
+      box(g, "#bd4959", 39, 48 + bob, 2, 7);
+      box(g, "#e86d70", 22, 51 + bob, 1, 4);
+      box(g, "#e86d70", 40, 52 + bob, 1, 4);
+      // Capuche pointue, doublure rouge et visage de crâne.
+      box(g, "#171421", 23, 5 + bob, 21, 5);
+      box(g, "#171421", 19, 10 + bob, 29, 5);
+      box(g, "#171421", 22, 15 + bob, 24, 4);
+      box(g, "#332139", 25, 7 + bob, 15, 8);
+      box(g, "#583047", 28, 9 + bob, 10, 5);
+      box(g, "#100e18", 27, 14 + bob, 15, 12);
+      box(g, "#29202e", 29, 15 + bob, 11, 7);
+      box(g, "#ff795f", 29, 17 + bob, 4, 3);
+      box(g, "#ff795f", 36, 17 + bob, 4, 3);
+      box(g, "#fff0c8", 30, 17 + bob, 2, 1);
+      box(g, "#fff0c8", 37, 17 + bob, 2, 1);
+      box(g, "#e7c895", 32, 22 + bob, 5, 2);
+      box(g, "#f4dfaf", 33, 24 + bob, 3, 2);
+      // Bois flottant et bois d'os sculpté.
+      box(g, "#3a2638", 8, 24 + armLift, 2, 40);
+      box(g, "#8b5d58", 8, 25 + armLift, 1, 31);
+      box(g, "#d6bd8b", 10, 26 + armLift, 22, 3);
+      box(g, "#f1dda7", 11, 25 + armLift, 17, 1);
+      box(g, "#473043", 9, 29 + armLift, 17, 2);
+      box(g, "#a43d61", 24, 26 + armLift, 7, 4);
+      box(g, "#f29b82", 25, 27 + armLift, 4, 2);
+      // Corne-couronne et éclats d'énergie.
+      box(g, "#211b30", 24, 3 + bob, 3, 7);
+      box(g, "#211b30", 40, 3 + bob, 3, 7);
+      box(g, "#765173", 22, 1 + bob, 3, 3);
+      box(g, "#765173", 42, 1 + bob, 3, 3);
+      box(g, "#d76eaa", 25, 4 + bob, 2, 3);
+      box(g, "#d76eaa", 40, 4 + bob, 2, 3);
+      if (f === 2 || f === 5) {
+        box(g, "#ffb16f", 53, 18 + bob, 3, 3);
+        box(g, "#fff0bd", 55, 19 + bob, 2, 2);
       }
-      return c;
-    });
-
-    // 3. Chevalier Rouge Corrompu (Image 9)
-    const knightRedFrames = [0, 1].map((f) => {
-      const c = makeCanvas(24, 28);
-      const g = c.getContext("2d");
-      // Panache rouge + cape
-      g.fillStyle = "#c92836";
-      g.fillRect(9, 1 + f, 7, 3);
-      g.fillRect(4, 11, 4, 12);
-      // Casque sombre & visière incandescente
-      g.fillStyle = "#2d3242"; g.fillRect(8, 4, 8, 8);
-      g.fillStyle = "#565e78"; g.fillRect(9, 5, 6, 5);
-      g.fillStyle = "#ff6a2b"; g.fillRect(10, 7, 2, 2); g.fillRect(13, 7, 2, 2);
-      // Armure & épée
-      g.fillStyle = "#3f465c"; g.fillRect(7, 12, 10, 10);
-      g.fillStyle = "#8a95b2"; g.fillRect(17, 10 - f, 6, 2);
-      g.fillStyle = "#c92836"; g.fillRect(8, 16, 8, 3);
-      // Jambes
-      g.fillStyle = "#1f2330";
-      g.fillRect(8 + f, 22, 3, 6); g.fillRect(13 - f, 22, 3, 6);
-      return c;
-    });
-
-    // 4. Chevalier Cornu Azur (Image 8)
-    const knightBlueFrames = [0, 1].map((f) => {
-      const c = makeCanvas(26, 26);
-      const g = c.getContext("2d");
-      // Cornes dorées
-      g.fillStyle = "#f2b830";
-      g.fillRect(7, 2, 3, 5); g.fillRect(16, 2, 3, 5);
-      // Casque & armure turquoise
-      g.fillStyle = "#192638"; g.fillRect(8, 5, 10, 8);
-      g.fillStyle = "#359ec4"; g.fillRect(9, 6, 8, 6);
-      g.fillStyle = "#101624"; g.fillRect(12, 8, 3, 4);
-      g.fillStyle = "#23789c"; g.fillRect(6, 13, 14, 8);
-      g.fillStyle = "#5cd2f5"; g.fillRect(7, 14, 12, 4);
-      // Hallebarde lumineuse
-      g.fillStyle = "#7a5338"; g.fillRect(19, 14 - f, 5, 2);
-      g.fillStyle = "#c9f7ff"; g.fillRect(22, 11 - f, 4, 7);
-      // Pieds
-      g.fillStyle = "#1e1f3d";
-      g.fillRect(8 + f, 21, 4, 5); g.fillRect(14 - f, 21, 4, 5);
-      return c;
-    });
-
-    // 5. Mage des Heures (distance)
-    const mageFrames = [0, 1].map((f) => {
-      const c = makeCanvas(22, 26);
-      const g = c.getContext("2d");
-      const bob = f === 1 ? -1 : 0;
-      g.fillStyle = "#4d2f45"; g.fillRect(6, 7 + bob, 10, 17);
-      g.fillStyle = "#7d4868"; g.fillRect(7, 8 + bob, 8, 13);
-      g.fillStyle = "#3b2236"; g.fillRect(6, 2 + bob, 10, 7);
-      g.fillStyle = "#ffcf69"; g.fillRect(11, 5 + bob, 3, 2);
-      g.fillStyle = "#8a6445"; g.fillRect(17, 6 + bob, 2, 18);
-      g.fillStyle = f === 0 ? "#ffe478" : "#ff85b3"; g.fillRect(16, 3 + bob, 4, 4);
-      return c;
-    });
-
-    // 6. Faucheur aux Flammes Violettes (Mini-Boss / Boss inspiré Image 2)
-    const reaperFrames = [0, 1].map((f) => {
-      const c = makeCanvas(48, 48);
-      const g = c.getContext("2d");
-      const bob = f === 1 ? -1 : 0;
-      // Flammes magiques violettes/jaunes
-      g.fillStyle = "#6222bf";
-      g.fillRect(14, 2 + bob, 8, 10);
-      g.fillRect(28, 14 - bob, 7, 10);
-      g.fillStyle = "#c84bff";
-      g.fillRect(12, 8 + bob, 10, 12);
-      g.fillRect(26, 18 + bob, 8, 8);
-      g.fillStyle = "#fff58c";
-      g.fillRect(16, 13 + bob, 5, 6);
-      // Armure sombre massive
-      g.fillStyle = "#181d2b";
-      g.fillRect(14, 14 + bob, 18, 22);
-      g.fillStyle = "#36415c";
-      g.fillRect(16, 16 + bob, 14, 16);
-      g.fillStyle = "#596a91";
-      g.fillRect(12, 15 + bob, 6, 7);
-      g.fillRect(26, 15 + bob, 6, 7);
-      // Jambes
-      g.fillStyle = "#131724";
-      g.fillRect(12, 36, 7, 10);
-      g.fillRect(27, 36, 7, 10);
-      // Grande Faux Runique
-      g.fillStyle = "#2b3242";
-      g.fillRect(6, 28 + bob, 32, 3);
-      g.fillStyle = "#7a8da6";
-      g.fillRect(34, 14 + bob, 6, 26);
-      g.fillRect(28, 36 + bob, 10, 5);
-      g.fillStyle = "#b5cce6";
-      g.fillRect(38, 16 + bob, 4, 20);
-      return c;
-    });
+    }));
 
     return {
       shroom: shroomFrames,
       bat: batFrames,
-      knight_red: knightRedFrames,
-      knight_blue: knightBlueFrames,
+      knight_red: redKnightFrames,
+      knight_blue: blueKnightFrames,
       mage: mageFrames,
       reaper: reaperFrames
     };
@@ -579,13 +700,29 @@
       g.fillStyle = isEclipse ? "#1a0814" : "#fff6bd";
       g.beginPath(); g.arc(mx, my, 22, 0, Math.PI * 2); g.fill();
     } else {
-      g.fillStyle = "rgba(235, 250, 255, 0.72)";
-      const clouds = [[30, 178, 44], [95, 162, 52], [175, 182, 42], [260, 166, 56], [355, 152, 62], [440, 174, 48]];
-      for (const [cx, cy, r] of clouds) {
-        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      // Soleil en mosaïque et brume d'altitude : des formes nettes gardent
+      // l'aspect pixel art au lieu de grands disques flous.
+      const sunX = Math.round(W * 0.78), sunY = Math.round(H * 0.28);
+      g.fillStyle = "rgba(255, 238, 157, 0.08)";
+      g.fillRect(sunX - 22, sunY - 22, 44, 44);
+      g.fillStyle = "rgba(255, 244, 183, 0.16)";
+      g.fillRect(sunX - 14, sunY - 14, 28, 28);
+      g.fillStyle = "rgba(255, 249, 211, 0.68)";
+      g.fillRect(sunX - 6, sunY - 6, 12, 12);
+      g.fillStyle = "rgba(255, 255, 235, 0.75)";
+      g.fillRect(sunX - 3, sunY - 5, 4, 2);
+
+      // Grain lumineux discret dans le ciel.
+      for (let y = 18; y < H - 58; y += 13) {
+        for (let x = (y * 7) % 17; x < W; x += 23) {
+          if (((x * 3 + y * 5) % 7) < 2) {
+            g.fillStyle = "rgba(230, 255, 236, 0.28)";
+            g.fillRect(x, y, 1, 1);
+          }
+        }
       }
-      g.fillStyle = "rgba(195, 232, 245, 0.45)";
-      g.fillRect(0, 185, W, H - 185);
+      g.fillStyle = "rgba(207, 242, 231, 0.20)";
+      g.fillRect(0, H - 54, W, 54);
     }
     return c;
   }
@@ -670,35 +807,55 @@
       return c;
     }
 
-    g.fillStyle = brickFill;
+    // Terre en couches avec une croûte d'herbe, des strates et des cailloux.
+    // Les ombres décalées donnent du volume sans lisser les pixels.
+    const soilTop = wt.soilTop || "#805b42";
+    const soilMid = wt.soilMid || "#604332";
+    const soilDeep = wt.soilDeep || "#382c30";
+    g.fillStyle = soilDeep;
     g.fillRect(0, 0, w, h);
+    g.fillStyle = soilMid;
+    g.fillRect(0, 6, w, Math.max(0, h - 6));
+    g.fillStyle = soilTop;
+    g.fillRect(1, 7, Math.max(0, w - 2), Math.max(0, Math.min(h - 7, 15)));
 
-    const brickH = Math.min(h, 24);
-    for (let y = 4; y < brickH; y += 5) {
-      g.fillStyle = brickDark;
-      g.fillRect(0, y, w, 1);
-      const off = (Math.floor(y / 5) % 2) * 5;
-      for (let x = off; x < w; x += 10) g.fillRect(x, y, 1, 5);
-      g.fillStyle = brickTop;
-      g.fillRect(1, y + 1, w - 2, 1);
+    for (let y = 23; y < h; y += 12) {
+      g.fillStyle = y % 24 < 12 ? soilDeep : soilMid;
+      g.fillRect(0, y, w, 2);
+      g.fillStyle = y % 24 < 12 ? "#9a7650" : "#75543c";
+      g.fillRect(3, y + 2, Math.max(0, w - 6), 1);
+      for (let x = (y % 24 === 11 ? 4 : 12); x < w; x += 24) {
+        g.fillStyle = "#30282c";
+        g.fillRect(x, y + 2, 1, 7);
+        g.fillStyle = "#a17c54";
+        g.fillRect(x + 1, y + 3, 2, 1);
+      }
     }
 
-    if (h > 26) {
-      g.fillStyle = PALETTE.stone;
-      g.fillRect(2, 24, w - 4, h - 24);
-      g.fillStyle = PALETTE.stoneLight;
-      g.fillRect(2, 24, w - 4, 2);
-      g.fillStyle = PALETTE.stoneDark;
-      for (let y = 30; y < h; y += 10) g.fillRect(2, y, w - 4, 2);
+    // Surface irrégulière, éclairée par le soleil sur le bord gauche.
+    for (let x = 0; x < w; x += 4) {
+      const nib = ((x * 13 + h * 7) % 5 === 0) ? 1 : 0;
+      g.fillStyle = grassTop;
+      g.fillRect(x, nib, Math.min(4, w - x), 3 - nib);
+      g.fillStyle = grassEdge;
+      if ((x * 7 + h) % 9 < 4) g.fillRect(x, nib, 2, 1);
+      g.fillStyle = "#315b36";
+      g.fillRect(x + 1, 4, 1, 2);
+      if ((x + h) % 7 === 0 && h > 12) {
+        g.fillStyle = soilDeep;
+        g.fillRect(x + 2, 6, 2, 3 + ((x * 3) % 4));
+      }
     }
 
-    for (let x = 0; x < w; x++) {
-      g.fillStyle = grassEdge; g.fillRect(x, 0, 1, 2);
-      g.fillStyle = grassTop; g.fillRect(x, 2, 1, 2);
-      if (x % 7 === 0 && h > 10) {
-        const hang = 3 + (x % 4);
-        g.fillStyle = brickDark;
-        g.fillRect(x, 4, 2, Math.min(h - 4, hang));
+    // Petites inclusions minérales, disposées de façon déterministe.
+    for (let y = 10; y < h; y += 7) {
+      for (let x = ((y * 11) % 17) + 4; x < w - 2; x += 19) {
+        if ((x * 5 + y * 3) % 4 === 0) {
+          g.fillStyle = "#c19a68";
+          g.fillRect(x, y, 2, 1);
+          g.fillStyle = "#443331";
+          g.fillRect(x + 1, y + 1, 2, 1);
+        }
       }
     }
     return c;
@@ -729,45 +886,97 @@
   }
 
   function makeTreeSprite(scale = 1, canopy = "green") {
-    const w = Math.round(56 * scale), h = Math.round(76 * scale);
+    const w = Math.round(64 * scale), h = Math.round(82 * scale);
     const c = makeCanvas(w, h);
     const g = c.getContext("2d");
-    const tw = Math.max(5, Math.round(9 * scale));
+    const tw = Math.max(6, Math.round(10 * scale));
     const tx = Math.floor(w / 2 - tw / 2);
+    const isViolet = canopy === "violet";
+    const leaf = isViolet
+      ? { outline: "#272239", shadow: "#423252", mid: "#754878", light: "#c275a6", shine: "#ffd19a", accent: "#e8a8d0" }
+      : { outline: "#173b3b", shadow: "#285744", mid: "#448754", light: "#78b955", shine: "#c8e978", accent: "#f5da83" };
 
-    // Tronc détaillé
-    g.fillStyle = "#48455c"; g.fillRect(tx, Math.round(h * 0.40), tw, Math.round(h * 0.60));
-    g.fillStyle = "#6c6885"; g.fillRect(tx + 1, Math.round(h * 0.42), Math.max(2, Math.floor(tw / 2)), Math.round(h * 0.56));
-    g.fillStyle = "#353345"; g.fillRect(tx - 4, h - 3, tw + 8, 3);
+    // Ombre portée en marches, puis tronc en trois valeurs.
+    g.fillStyle = "rgba(16, 25, 32, 0.32)";
+    g.fillRect(Math.round(w * 0.22), h - 4, Math.round(w * 0.58), 2);
+    g.fillRect(Math.round(w * 0.30), h - 2, Math.round(w * 0.42), 2);
+    g.fillStyle = "#3a2c30";
+    g.fillRect(tx - 7, h - 8, tw + 14, 5);
+    g.fillRect(tx - 4, h - 3, tw + 8, 2);
+    g.fillStyle = "#704b37";
+    g.fillRect(tx + 1, Math.round(h * 0.40), tw - 2, Math.round(h * 0.60) - 7);
+    g.fillStyle = "#9a6845";
+    g.fillRect(tx + 2, Math.round(h * 0.42), Math.max(2, Math.floor(tw * 0.36)), Math.round(h * 0.51));
+    g.fillStyle = "#513b34";
+    g.fillRect(tx + Math.floor(tw * 0.62), Math.round(h * 0.43), Math.max(2, Math.ceil(tw * 0.3)), Math.round(h * 0.53));
 
-    const cDark = canopy === "violet" ? "#2d1a38" : "#223b3b";
-    const cMid = canopy === "violet" ? "#54295e" : "#3a7347";
-    const cLight = canopy === "violet" ? "#8c3d7a" : "#c8eb57";
+    // Branches visibles au travers de la couronne.
+    g.fillStyle = "#523a32";
+    g.fillRect(tx - 11, Math.round(h * 0.48), 13, 3);
+    g.fillRect(tx + tw - 2, Math.round(h * 0.44), 13, 3);
+    g.fillRect(tx - 7, Math.round(h * 0.34), 3, 10);
+    g.fillRect(tx + tw + 4, Math.round(h * 0.31), 3, 11);
+    g.fillStyle = "#a9774b";
+    g.fillRect(tx - 8, Math.round(h * 0.49), 8, 1);
+    g.fillRect(tx + tw + 3, Math.round(h * 0.45), 8, 1);
 
-    const blobs = [
-      [w * 0.5, h * 0.24, w * 0.36],
-      [w * 0.28, h * 0.35, w * 0.26],
-      [w * 0.72, h * 0.34, w * 0.26],
-      [w * 0.5, h * 0.40, w * 0.29]
+    const clusters = [
+      [w * 0.50, h * 0.20, w * 0.22, h * 0.18],
+      [w * 0.32, h * 0.29, w * 0.22, h * 0.19],
+      [w * 0.68, h * 0.29, w * 0.22, h * 0.19],
+      [w * 0.50, h * 0.34, w * 0.28, h * 0.20],
+      [w * 0.24, h * 0.38, w * 0.16, h * 0.14],
+      [w * 0.76, h * 0.38, w * 0.16, h * 0.14]
     ];
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        for (const [bx, by, br] of blobs) {
-          if (Math.hypot(x - bx, y - by) <= br) {
-            if (x > bx + br * 0.1 && y < by + br * 0.15) g.fillStyle = cLight;
-            else if (y > by + br * 0.28) g.fillStyle = cDark;
-            else g.fillStyle = cMid;
-            g.fillRect(x, y, 1, 1);
-            break;
-          }
-        }
+    const insideCanopy = (x, y) => clusters.some(([cx, cy, rx, ry]) => {
+      const dx = (x - cx) / rx, dy = (y - cy) / ry;
+      return dx * dx + dy * dy <= 1;
+    });
+    const hash = (x, y) => ((x * 374761393 + y * 668265263 + (isViolet ? 127 : 53)) >>> 0) % 97;
+    for (let y = 3; y < Math.round(h * 0.57); y++) {
+      for (let x = 1; x < w - 1; x++) {
+        if (!insideCanopy(x, y)) continue;
+        const edge = !insideCanopy(x - 1, y) || !insideCanopy(x + 1, y) ||
+          !insideCanopy(x, y - 1) || !insideCanopy(x, y + 1);
+        const n = hash(x, y);
+        if (edge) g.fillStyle = leaf.outline;
+        else if (y > h * 0.39 || x > w * 0.64) g.fillStyle = leaf.shadow;
+        else if (n < 8) g.fillStyle = leaf.shine;
+        else if (n < 22) g.fillStyle = leaf.light;
+        else if (n < 39) g.fillStyle = leaf.mid;
+        else g.fillStyle = leaf.shadow;
+        g.fillRect(x, y, 1, 1);
       }
     }
-    // Yeux runiques bleus si arbre crépusculaire (Image 5)
-    if (canopy === "violet") {
-      g.fillStyle = "#66e8ff";
-      g.fillRect(tx + 2, Math.round(h * 0.55), 3, 3);
-      g.fillRect(tx + 4, Math.round(h * 0.68), 2, 2);
+
+    // Touffes de feuilles, nervures et quelques fruits lumineux.
+    for (let y = 10; y < h * 0.51; y += 7) {
+      for (let x = 8 + ((y * 3) % 6); x < w - 8; x += 11) {
+        if (!insideCanopy(x, y)) continue;
+        const n = hash(x * 2, y * 3);
+        g.fillStyle = n < 42 ? leaf.light : leaf.mid;
+        g.fillRect(x, y, 3, 2);
+        g.fillStyle = leaf.shine;
+        if (n < 24) g.fillRect(x, y, 2, 1);
+        g.fillStyle = leaf.shadow;
+        g.fillRect(x + 2, y + 2, 2, 1);
+      }
+    }
+    if (isViolet) {
+      for (const [fx, fy] of [[w * 0.30, h * 0.31], [w * 0.69, h * 0.36], [w * 0.49, h * 0.46]]) {
+        g.fillStyle = "rgba(111, 235, 255, 0.20)";
+        g.fillRect(Math.round(fx) - 3, Math.round(fy) - 3, 7, 7);
+        g.fillStyle = "#72edff";
+        g.fillRect(Math.round(fx), Math.round(fy), 2, 2);
+        g.fillStyle = "#e4ffff";
+        g.fillRect(Math.round(fx), Math.round(fy), 1, 1);
+      }
+    } else {
+      g.fillStyle = leaf.accent;
+      g.fillRect(Math.round(w * 0.31), Math.round(h * 0.35), 2, 2);
+      g.fillRect(Math.round(w * 0.68), Math.round(h * 0.30), 2, 2);
+      g.fillStyle = leaf.shine;
+      g.fillRect(Math.round(w * 0.50), Math.round(h * 0.22), 2, 2);
     }
     return c;
   }
