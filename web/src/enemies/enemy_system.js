@@ -97,6 +97,9 @@
         stunTimer: 0,
         freezeTimer: 0,
         flashTimer: 0,
+        attackAnimationTimer: 0,
+        attackAnimationFacing: -1,
+        deathTimer: 0,
         animTime: Math.random() * 2,
         onFloor: false,
         dead: false,
@@ -123,7 +126,11 @@
     update(dt, player, world) {
       const collidables = world.getCollidables ? world.getCollidables() : world.platforms;
       for (const e of this.enemies) {
-        if (e.dead) continue;
+        if (e.dead) {
+          e.deathTimer = Math.max(0, (e.deathTimer || 0) - dt);
+          e.animTime += dt * 14;
+          continue;
+        }
         G.EnemyAI.update(e, dt, player, this, world);
 
         if (!e.isFlying) e.vy = Math.min(310, e.vy + 780 * dt);
@@ -158,6 +165,7 @@
           player.takeDamage(e.damage, e.x, world);
         }
       }
+      this.enemies = this.enemies.filter((e) => !e.dead || e.deathTimer > 0);
 
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
         const pr = this.projectiles[i];

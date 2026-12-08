@@ -10,6 +10,10 @@ Licence : **MIT** (Open Source — voir [LICENSE](LICENSE)).
 - Ouvrir `index.html` ou `play_prototype.html` dans votre navigateur (aucune installation ni serveur requis).
 - Sur GitHub Pages : activer **Settings → Pages → Deploy from a branch (`main` / `/ (root)`)** pour rendre le jeu jouable en ligne.
 
+## Télécharger le jeu
+- Télécharger la dernière version dans [Releases](https://github.com/dnteguiadot-858757/cloud-the-last-tempest/releases/latest), extraire l'archive ZIP, puis ouvrir `index.html`.
+- Le fichier `START_HERE.txt` dans l'archive contient les contrôles.
+
 ## Héros jouables
 - **Le Nuage** (`cloud`)
 - **Le Chapeau de Magicien** (`wizard_hat`)

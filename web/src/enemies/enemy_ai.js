@@ -9,6 +9,7 @@
   class EnemyAI {
     static update(e, dt, player, enemySystem, world) {
       if (e.dead) return;
+      if (e.attackAnimationTimer > 0) e.attackAnimationTimer = Math.max(0, e.attackAnimationTimer - dt);
       if (e.flashTimer > 0) e.flashTimer = Math.max(0, e.flashTimer - dt);
       if (e.attackCooldown > 0) e.attackCooldown = Math.max(0, e.attackCooldown - dt);
       if (e.dodgeCooldown > 0) e.dodgeCooldown = Math.max(0, e.dodgeCooldown - dt);
@@ -104,7 +105,11 @@
         e.facing = dx >= 0 ? 1 : -1;
         e.vx *= 0.72;
         e.aiTimer -= dt;
-        if (e.aiTimer <= 0) e.aiState = "ATTACK";
+        if (e.aiTimer <= 0) {
+          e.aiState = "ATTACK";
+          e.attackAnimationTimer = 0.30;
+          e.attackAnimationFacing = e.facing;
+        }
       } else if (e.aiState === "ATTACK") {
         e.facing = dx >= 0 ? 1 : -1;
         e.isBlocking = false;

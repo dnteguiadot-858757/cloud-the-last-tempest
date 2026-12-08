@@ -282,6 +282,8 @@
 
       if (enemy.hp <= 0) {
         enemy.dead = true;
+        enemy.deathTimer = 0.34;
+        enemy.deathFacing = enemy.facing;
         player.kills++;
         player.spawnBurst(world.particles, enemy.x, enemy.y, 16, enemy.lootColor || "#ffe86b");
         G.audio.play("enemyDie");

@@ -256,47 +256,77 @@
 
       // Ennemis & Indicateur Bouclier
       for (const e of enemySystem.enemies) {
-        if (e.dead) continue;
+        if (e.dead && !(e.deathTimer > 0)) continue;
         if (e.x < camLeft - 60 || e.x > camLeft + W + 60) continue;
         const bossFrames = e.isBoss && enemySystem.sprites.reaperVariants
           ? enemySystem.sprites.reaperVariants[e.worldIdx]
           : null;
         const frames = bossFrames || enemySystem.sprites[e.type];
-        const animRate = e.aiState === "ATTACK" ? 12 : e.aiState === "WINDUP" ? 5 : e.isFlying ? 9 : 7;
+        const animRate = e.aiState === "ATTACK" || e.attackAnimationTimer > 0 ? 12 : e.aiState === "WINDUP" ? 5 : e.isFlying ? 9 : 7;
         const fi = Math.floor(e.animTime * animRate) % frames.length;
         const spr = frames[fi];
+        const dying = e.dead ? 1 - e.deathTimer / 0.34 : 0;
+        const strike = e.attackAnimationTimer > 0 ? Math.sin((1 - e.attackAnimationTimer / 0.30) * Math.PI) : 0;
+        const flinch = !e.dead ? Math.min(1, e.flashTimer / 0.14) : 0;
         ctx.save();
-        const shadowW = Math.max(12, Math.round(spr.width * 0.66));
-        const shadowY = Math.round(e.y + (e.isFlying ? e.h * 0.58 : e.h * 0.44));
-        ctx.fillStyle = "rgba(13, 20, 31, 0.30)";
-        ctx.fillRect(Math.round(e.x - shadowW * 0.42), shadowY, Math.round(shadowW * 0.84), 2);
-        ctx.fillStyle = "rgba(13, 20, 31, 0.18)";
-        ctx.fillRect(Math.round(e.x - shadowW * 0.28), shadowY + 2, Math.round(shadowW * 0.56), 1);
-        ctx.translate(Math.round(e.x), Math.round(e.y));
-        ctx.scale(e.facing, 1);
+        if (!e.dead) {
+          const shadowW = Math.max(12, Math.round(spr.width * 0.66 * (e.isFlying ? 0.82 : 1)));
+          const shadowY = Math.round(e.y + (e.isFlying ? e.h * 0.58 : e.h * 0.44));
+          ctx.fillStyle = "rgba(13, 20, 31, 0.30)";
+          ctx.fillRect(Math.round(e.x - shadowW * 0.42), shadowY, Math.round(shadowW * 0.84), 2);
+          ctx.fillStyle = "rgba(13, 20, 31, 0.18)";
+          ctx.fillRect(Math.round(e.x - shadowW * 0.28), shadowY + 2, Math.round(shadowW * 0.56), 1);
+        }
+        const bob = e.dead ? -dying * 10 : Math.sin(e.animTime * (e.isBoss ? 3.1 : 4.4)) * (e.isBoss ? 1.25 : 0.65);
+        const squashX = e.dead ? 1 - dying * 0.38 : 1 + strike * 0.12 + flinch * 0.10;
+        const squashY = e.dead ? 1 - dying * 0.38 : 1 - strike * 0.08 - flinch * 0.08;
+        const attackTilt = e.attackAnimationTimer > 0 && !e.isFlying ? (e.isBoss ? 0.12 : 0.08) * strike : 0;
+        ctx.translate(Math.round(e.x), Math.round(e.y + bob));
+        ctx.rotate(e.dead ? (e.deathFacing || e.facing) * dying * 0.72 : e.facing * attackTilt);
+        ctx.scale(e.facing * squashX, squashY);
+        if (e.dead) ctx.globalAlpha = Math.max(0, 1 - dying);
         if (e.isBoss) {
           ctx.shadowColor = e.bossColor || "#d78cff";
-          ctx.shadowBlur = 8 + Math.round(Math.sin(tNow * 3.5) * 2);
+          ctx.shadowBlur = 8 + Math.round(Math.sin(tNow * 3.5) * 2) + Math.round(strike * 5);
         }
         ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
         ctx.shadowBlur = 0;
-        if (e.isBlocking) {
+        if (e.isBlocking && !e.dead) {
           ctx.fillStyle = "#b8c7de";
           ctx.fillRect(e.w * 0.4, -10, 4, 18);
           ctx.fillStyle = "#c92836";
           ctx.fillRect(e.w * 0.4 + 1, -6, 2, 10);
         }
-        if (e.flashTimer > 0) {
+        if (e.flashTimer > 0 && !e.dead) {
           ctx.fillStyle = "rgba(255,255,255,0.6)";
           ctx.fillRect(-spr.width / 2, -spr.height / 2, spr.width, spr.height);
         }
-        if (e.freezeTimer > 0) {
+        if (e.freezeTimer > 0 && !e.dead) {
           ctx.fillStyle = "rgba(155, 240, 255, 0.45)";
           ctx.fillRect(-e.w / 2 - 2, -e.h / 2 - 2, e.w + 4, e.h + 4);
         }
         ctx.restore();
 
-        if (e.aiState === "WINDUP") {
+        if (e.attackAnimationTimer > 0 && !e.dead) {
+          const facing = e.attackAnimationFacing || e.facing;
+          const strikeProgress = Math.max(0, 1 - e.attackAnimationTimer / 0.30);
+          ctx.save();
+          ctx.globalAlpha = 0.82 * Math.sin(strikeProgress * Math.PI);
+          ctx.translate(Math.round(e.x + facing * (e.w * 0.35)), Math.round(e.y - 2));
+          ctx.scale(facing, 1);
+          ctx.fillStyle = e.isBoss ? (e.bossColor || "#ff795f") : e.type === "knight_red" ? "#ff9c76" : "#fff0c4";
+          ctx.fillRect(0, -5, 3, 2);
+          ctx.fillRect(4, -2, 4, 2);
+          ctx.fillRect(9, 2, 3, 2);
+          if (e.type === "mage") {
+            ctx.fillStyle = "#fff9cb";
+            ctx.fillRect(5, -9, 2, 2);
+            ctx.fillRect(10, -6, 1, 1);
+          }
+          ctx.restore();
+        }
+
+        if (e.aiState === "WINDUP" && !e.dead) {
           const pulse = 0.68 + 0.32 * Math.sin(tNow * 22);
           const alertY = Math.round(e.y - e.h / 2 - 12);
           ctx.save();
@@ -311,7 +341,7 @@
           ctx.restore();
         }
 
-        if (e.hp < e.maxHp && !e.isBoss && e.type !== "reaper") {
+        if (!e.dead && e.hp < e.maxHp && !e.isBoss && e.type !== "reaper") {
           const bw = Math.max(16, e.w);
           ctx.fillStyle = "rgba(10,12,24,0.8)";
           ctx.fillRect(Math.round(e.x - bw / 2), Math.round(e.y - e.h / 2 - 6), bw, 3);
@@ -343,11 +373,26 @@
         ctx.fillRect(Math.round(t.x - w * 0.4), Math.round(t.y - 4), Math.round(w * 0.8), 10);
       }
       for (const sl of abilities.slashes) {
+        const fade = Math.max(0, sl.life / sl.maxLife);
+        const size = sl.w / 34;
         ctx.globalAlpha = sl.life / sl.maxLife;
+        ctx.save();
+        ctx.translate(Math.round(sl.x), Math.round(sl.y));
+        ctx.scale(sl.facing, 1);
         ctx.fillStyle = sl.color;
-        ctx.fillRect(Math.round(sl.x - sl.w * 0.5), Math.round(sl.y - 4), sl.w, 8);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(Math.round(sl.x - sl.w * 0.4), Math.round(sl.y - 1), Math.round(sl.w * 0.8), 2);
+        const sweep = Math.round((1 - fade) * 4);
+        ctx.fillRect(1 + sweep, -1, Math.round(5 * size), 2);
+        ctx.fillRect(Math.round(6 * size) + sweep, -4, Math.round(6 * size), 2);
+        ctx.fillRect(Math.round(13 * size) + sweep, -7, Math.round(6 * size), 2);
+        ctx.fillRect(Math.round(21 * size) + sweep, -9, Math.round(5 * size), 2);
+        ctx.fillStyle = "#fff9dd";
+        ctx.fillRect(2 + sweep, -1, Math.max(2, Math.round(3 * size)), 1);
+        ctx.fillRect(Math.round(14 * size) + sweep, -7, Math.max(2, Math.round(3 * size)), 1);
+        if (sl.combo === 3) {
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          ctx.fillRect(Math.round(10 * size) + sweep, 4, Math.round(8 * size), 1);
+        }
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
       for (const pr of abilities.projectiles) {
@@ -429,13 +474,65 @@
       const anim = player.anims[player.anim] || player.anims.idle;
       let frameIdx = Math.floor(player.animTime * anim.fps);
       frameIdx = anim.loop ? frameIdx % anim.frames.length : Math.min(anim.frames.length - 1, frameIdx);
+      if (player.anim === "idle") {
+        const idleCycle = player.animTime % 3.6;
+        if (idleCycle > 3.36) frameIdx = 3;
+        else frameIdx = Math.round(1 - Math.cos((idleCycle / 3.36) * Math.PI * 2));
+      }
       const sprite = this.pixelArt.getTintedSprite(anim.frames[frameIdx], player.getActivePower(), player.flashAmount);
       const hoverY = Math.sin(player.hoverTime * 3.8) * (player.onFloor ? 1.4 : 0.6);
+      const cadence = player.animTime * Math.PI * 4;
+      let poseX = 1, poseY = 1, tilt = 0;
+      if (player.state === "Move") {
+        const step = Math.sin(cadence);
+        poseX += step * 0.035;
+        poseY -= step * 0.035;
+        tilt = Math.max(-0.08, Math.min(0.08, player.vx * 0.00035));
+      } else if (player.state === "Jump") {
+        const lift = Math.max(0, Math.min(1, -player.vy / 280));
+        poseX -= lift * 0.08;
+        poseY += lift * 0.14;
+        tilt = -player.facing * 0.035;
+      } else if (player.state === "Fall") {
+        poseX = 1.03;
+        poseY = 0.96;
+        tilt = Math.max(-0.06, Math.min(0.06, player.vx * 0.00025));
+      } else if (player.state === "Glide") {
+        const flutter = Math.sin(player.hoverTime * 16) * 0.035;
+        poseX = 1.12 + flutter;
+        poseY = 0.86 - flutter;
+      } else if (player.state === "Dodge") {
+        poseX = 1.26;
+        poseY = 0.72;
+      }
+
+      // Ombre pixelisée qui s'aplatit en l'air pour mieux lire la hauteur.
+      ctx.fillStyle = player.onFloor ? "rgba(10, 16, 28, 0.32)" : "rgba(10, 16, 28, 0.13)";
+      const shadowScale = player.onFloor ? 1 : 0.68;
+      ctx.fillRect(Math.round(player.x - 8 * shadowScale), Math.round(player.y + 8), Math.round(16 * shadowScale), 2);
+      ctx.fillRect(Math.round(player.x - 5 * shadowScale), Math.round(player.y + 10), Math.round(10 * shadowScale), 1);
+
+      // Filets d'air en pixels pendant le vol plané et la ruée.
+      if (player.state === "Glide" || player.state === "Dodge") {
+        const direction = player.state === "Dodge" ? (player.dodgeDir || player.facing) : player.facing;
+        ctx.save();
+        ctx.globalAlpha = player.state === "Dodge" ? 0.72 : 0.46;
+        ctx.fillStyle = player.state === "Dodge" ? "#eafcff" : "#a8f6e4";
+        for (let i = 0; i < 3; i++) {
+          const sway = Math.round(Math.sin(player.hoverTime * 13 + i * 1.7) * 2);
+          const trailY = Math.round(player.y - 7 + i * 7 + sway);
+          const trailX = Math.round(player.x - direction * (12 + i * 7));
+          ctx.fillRect(trailX - 5, trailY, 4 + (i % 2) * 2, 1);
+          if (player.state === "Glide") ctx.fillRect(trailX, trailY + 2, 2, 1);
+        }
+        ctx.restore();
+      }
 
       if (!(player.invulnTimer > 0 && Math.floor(tNow * 22) % 2 === 0)) {
         ctx.save();
         ctx.translate(Math.round(player.x), Math.round(player.y - 4 + hoverY));
-        ctx.scale(player.facing * player.scaleX, player.scaleY);
+        ctx.rotate(tilt);
+        ctx.scale(player.facing * player.scaleX * poseX, player.scaleY * poseY);
         ctx.drawImage(sprite, -16, -16);
         ctx.restore();
       }

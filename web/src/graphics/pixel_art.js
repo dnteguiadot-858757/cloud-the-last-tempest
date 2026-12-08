@@ -323,11 +323,13 @@
         fn(0, -1, 1.0, 1.0, "normal", 2),
         fn(0, 0, 0.98, 1.02, "blink", 3)
       ]},
-      move: { fps: 10, loop: true, frames: [
+      move: { fps: 12, loop: true, frames: [
         fn(1, 0, 1.06, 0.94, "focus", 0, true),
-        fn(1, -1, 1.03, 0.97, "focus", 1, true),
-        fn(1, 0, 1.08, 0.92, "focus", 2, true),
-        fn(1, -1, 1.02, 0.98, "focus", 3, true)
+        fn(2, -2, 1.02, 0.98, "focus", 1, true),
+        fn(0, -1, 0.96, 1.08, "focus", 2),
+        fn(-1, 0, 1.06, 0.94, "focus", 3, true),
+        fn(0, -2, 1.02, 0.98, "focus", 4, true),
+        fn(1, -1, 0.96, 1.08, "focus", 5)
       ]},
       accelerate: { fps: 12, loop: false, frames: [
         fn(2, 0, 1.14, 0.88, "focus", 0, true),
